@@ -28,6 +28,17 @@ async function waitFor(check, message, timeout = 12000) {
   throw new Error(message);
 }
 
+async function advanceTSNEDeterministically(cdp, steps) {
+  await cdp.evaluate(`(() => {
+    for (let index = 0; index < ${steps}; index += 1) {
+      if (!state.tsne.running) break;
+      stepTSNE();
+      if (state.tsne.rafId !== null) cancelAnimationFrame(state.tsne.rafId);
+      state.tsne.rafId = null;
+    }
+  })()`);
+}
+
 function startServer() {
   const server = http.createServer((request, response) => {
     if (request.url === '/' || request.url.startsWith('/index.html')) {
@@ -81,7 +92,8 @@ async function connectCdp(url) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dimension-simulator-edge-'));
   const browser = childProcess.spawn(browserPath, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-    '--disable-breakpad', '--disable-crash-reporter',
+    '--disable-breakpad', '--disable-crash-reporter', '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, appUrl,
   ], { stdio: 'ignore', windowsHide: true });
   let cdp;
@@ -99,6 +111,7 @@ async function connectCdp(url) {
     cdp = await connectCdp(targets.webSocketDebuggerUrl);
     await cdp.send('Runtime.enable');
     await cdp.send('Page.enable');
+    await cdp.send('Page.bringToFront');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await waitFor(() => cdp.evaluate("document.readyState === 'complete'"), 'App did not finish loading');
 
@@ -178,7 +191,27 @@ async function connectCdp(url) {
     assert.ok(initialTSNE.kl > 0, 'initial actual KL must be positive');
     assert.match(initialTSNE.same, /p−q/, 'same-color pair inspector must be populated');
     assert.match(initialTSNE.cross, /p−q/, 'cross-color pair inspector must be populated');
+    const svgPair = await cdp.evaluate(`(() => {
+      document.querySelector('[data-tsne-svg-action="next"]').click();
+      document.querySelector('[data-tsne-svg-action="next"]').click();
+      return {
+        p: Number(document.querySelector('#tsne-svg-p-value').textContent),
+        q: Number(document.querySelector('#tsne-svg-q-value').textContent),
+        gap: Number(document.querySelector('#tsne-svg-gap-value').textContent)
+      };
+    })()`);
+    assert.ok(Number.isFinite(svgPair.p) && Number.isFinite(svgPair.q) && Number.isFinite(svgPair.gap), 't-SNE SVG must expose finite P/Q/gap values');
+    await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"next\"]').click()");
+    assert.match(await cdp.evaluate("document.querySelector('#tsne-low-points [data-tsne-point]').style.transform"), /translate\([^0]/, 'KL step must move low-dimensional SVG points');
+    await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"reset\"]').click(); document.querySelector('[data-tsne-svg-action=\"auto\"]').click()");
+    await waitFor(() => cdp.evaluate("Number(document.querySelector('#tsne-neighbor-step').dataset.step) > 0"), 't-SNE SVG autoplay did not advance', 5000);
+    await cdp.evaluate("document.querySelector('#tab-3').click()");
+    const pausedTSNESVGStep = await cdp.evaluate("Number(document.querySelector('#tsne-neighbor-step').dataset.step)");
+    await sleep(2100);
+    assert.equal(await cdp.evaluate("Number(document.querySelector('#tsne-neighbor-step').dataset.step)"), pausedTSNESVGStep, 't-SNE SVG autoplay must stop after leaving lesson 4');
+    await cdp.evaluate("document.querySelector('#tab-4').click()");
     await cdp.evaluate("document.querySelector('#tsne-toggle').click()");
+    await advanceTSNEDeterministically(cdp, 65);
     await waitFor(() => cdp.evaluate("Number(document.querySelector('#epoch-value').textContent) >= 60"), 't-SNE did not advance');
     const optimizedKL = await cdp.evaluate("Number(document.querySelector('#kl-value').textContent)");
     assert.ok(optimizedKL < initialTSNE.kl, `actual KL must decrease (${initialTSNE.kl} → ${optimizedKL})`);
@@ -194,6 +227,7 @@ async function connectCdp(url) {
     assert.equal(paused.epoch, pausedEpoch, 't-SNE epoch must stay paused across tab changes');
     assert.match(paused.button, /계속하기/, 't-SNE must clearly offer resume after a tab change');
     await cdp.evaluate("document.querySelector('#tsne-toggle').click()");
+    await advanceTSNEDeterministically(cdp, 2);
     await waitFor(() => cdp.evaluate(`Number(document.querySelector('#epoch-value').textContent) > ${pausedEpoch}`), 't-SNE did not resume');
     await cdp.evaluate("document.querySelector('#tsne-toggle').click(); document.querySelector('#tab-1').click()");
 

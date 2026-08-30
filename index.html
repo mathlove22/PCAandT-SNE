@@ -232,6 +232,11 @@
     .svg-projected-point { opacity: 0; transition: transform .75s ease, opacity .35s ease; }
     .svg-projected-point.visible { opacity: 1; }
     .axis-choice[aria-pressed="true"] { border-color: #159a72; background: #e7f8f2; color: #08745a; box-shadow: inset 0 0 0 1px #159a72; }
+    .tsne-svg-point { transition: transform .9s cubic-bezier(.2,.75,.25,1), opacity .35s ease; }
+    .tsne-svg-edge { transition: opacity .35s ease, stroke-width .35s ease; }
+    .tsne-svg-force { opacity: 0; transition: opacity .35s ease; }
+    .tsne-svg-force.visible { opacity: 1; }
+    .tsne-svg-muted { opacity: .22; }
     .legend-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
     .tsne-shell { height: clamp(350px, 48vw, 520px); background: radial-gradient(circle at center, #fff 0%, #f7fafc 70%, #edf3f8 100%); }
     #tsne-status-overlay { left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
@@ -587,6 +592,53 @@
         <p class="mt-3 text-sm leading-7 text-slate-600"><button type="button" class="concept-chip" data-explain="kl" data-lesson="4">KL 발산</button>은 원본 이웃 지도 P와 현재 지도 Q의 차이를 재는 벌점입니다. <button type="button" class="concept-chip" data-explain="gradient" data-lesson="4">경사하강법</button>은 벌점이 줄어드는 쪽으로 한 걸음씩 움직이고, 그 결과 <button type="button" class="concept-chip" data-explain="attraction-repulsion" data-lesson="4">인력과 척력</button>이 눈에 보이는 군집을 만듭니다.</p>
         <p id="mixed-position-explanation" class="mt-3 rounded-xl bg-white/80 px-4 py-3 text-sm font-bold leading-6 text-slate-700"><strong>‘섞여 있다’의 정확한 뜻:</strong> 색은 고차원에서 이미 알고 있는 이웃 무리(A/B)를 나타내지만, 처음 2차원 좌표는 중앙 주변에 무작위로 놓은 임시 답입니다. 즉 빨강·파랑이 가까이 보인다고 실제로 닮았다는 뜻은 아직 아닙니다.</p>
       </div>
+      <section id="tsne-neighbor-lab" class="soft-card mb-6 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="text-xs font-black tracking-wide text-indigo-700">SVG 직관 실험 · 두 이웃 지도의 오답 고치기</p>
+            <h3 class="mt-1 text-xl font-black text-[#12355b]">“섞였다”는 말부터 KL 발산까지, 한 쌍씩 따라가기</h3>
+            <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-600">왼쪽은 원본 고차원 데이터에서 계산해 둔 <strong>이웃 정답표 P</strong>, 오른쪽은 컴퓨터가 임시로 찍은 2차원 좌표에서 계산한 <strong>현재 답안 Q</strong>입니다. 색은 정답 관계를 알려 주는 표지일 뿐, 색깔 자체가 점을 움직이지는 않습니다.</p>
+          </div>
+          <span id="tsne-neighbor-step" data-step="0" class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700">0 / 3 · 원본 이웃 확인</span>
+        </div>
+        <div class="svg-lab mt-4">
+          <svg id="tsne-neighbor-svg" class="edu-svg" viewBox="0 0 900 520" role="img" aria-labelledby="tsne-svg-title tsne-svg-desc">
+            <title id="tsne-svg-title">고차원 이웃 지도와 저차원 임시 지도를 비교하는 t-SNE 단계 애니메이션</title>
+            <desc id="tsne-svg-desc">왼쪽의 두 이웃 무리와 오른쪽의 섞인 임시 좌표를 비교하고, P와 Q의 차이가 점을 당기거나 밀어 두 군집을 만드는 과정을 보여 줍니다.</desc>
+            <defs>
+              <marker id="tsne-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3478d4"/></marker>
+              <marker id="tsne-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e55353"/></marker>
+            </defs>
+            <rect x="18" y="48" width="410" height="410" rx="20" fill="#f7fbff" stroke="#cbddeb"/>
+            <rect x="472" y="48" width="410" height="410" rx="20" fill="#fffaf6" stroke="#ecd9ca"/>
+            <text x="42" y="82" font-size="18" font-weight="900" fill="#12355b">① 고차원 원본: 이웃 정답표 P</text>
+            <text x="496" y="82" font-size="18" font-weight="900" fill="#12355b">② 2차원 지도: 현재 답안 Q</text>
+            <text x="42" y="106" font-size="12" font-weight="700" fill="#627d98">가까운 이웃은 굵은 선 · 서로 다른 무리는 먼 관계</text>
+            <text x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
+            <g id="tsne-high-edges"></g><g id="tsne-high-points"></g>
+            <g id="tsne-low-edges"></g><g id="tsne-force-arrows"></g><g id="tsne-low-points"></g>
+            <text x="222" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">P는 원본에서 한 번 정한 뒤 고정</text>
+            <text x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
+          </svg>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">같은 무리 원본 P</p><p id="tsne-svg-p-value" class="mt-1 font-mono text-lg font-black text-blue-700">—</p></div>
+          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">현재 지도 Q</p><p id="tsne-svg-q-value" class="mt-1 font-mono text-lg font-black text-emerald-700">—</p></div>
+          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">차이 P−Q</p><p id="tsne-svg-gap-value" class="mt-1 font-mono text-lg font-black text-indigo-700">—</p></div>
+          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">전체 KL 벌점</p><p id="tsne-svg-kl-value" class="mt-1 font-mono text-lg font-black text-rose-700">—</p></div>
+        </div>
+        <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+          <p id="tsne-svg-narration" class="text-sm font-black leading-6 text-indigo-900">먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.</p>
+          <p id="tsne-svg-verdict" class="mt-1 text-sm leading-6 text-slate-600">오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.</p>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" class="secondary-btn" data-tsne-svg-action="previous">← 이전</button>
+          <button type="button" class="secondary-btn" data-tsne-svg-action="next">다음 →</button>
+          <button type="button" class="primary-btn" data-tsne-svg-action="auto">▶ 자동 재생</button>
+          <button type="button" class="secondary-btn" data-tsne-svg-action="reset">↺ 처음부터</button>
+        </div>
+        <p class="mt-3 text-xs leading-5 text-slate-500">읽는 순서: P가 큰 이웃을 지도에서 놓치면 <strong>인력</strong>, P가 작은데 지도에서 너무 붙여 놓으면 <strong>척력</strong>이 생깁니다. 이 두 힘은 $KL(P\parallel Q)$가 작아지는 방향, 즉 경사하강 방향을 눈에 보이게 표현한 것입니다.</p>
+      </section>
       <div class="grid gap-x-6 gap-y-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,.55fr)]">
         <div class="soft-card rounded-2xl p-4 sm:p-5">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-black text-slate-500">2D EMBEDDING SPACE</p><h3 class="font-black text-[#12355b]">30개 점이 스스로 자리를 찾는 과정</h3></div><div class="flex gap-4 text-xs font-bold text-slate-600"><span class="flex items-center gap-2"><i class="legend-dot bg-red-500"></i>A 무리 · 15개</span><span class="flex items-center gap-2"><i class="legend-dot bg-blue-500"></i>B 무리 · 15개</span></div></div>
@@ -1027,6 +1079,163 @@
       }, 1800);
     }
 
+    const TSNE_NEIGHBOR_POINTS = [
+      { group: 0, label: 'A1', high: [145, 185], initial: [-.85, .55], final: [-2.25, .55] },
+      { group: 0, label: 'A2', high: [205, 145], initial: [.35, -.85], final: [-1.65, -.45] },
+      { group: 0, label: 'A3', high: [235, 220], initial: [.75, .65], final: [-1.35, .75] },
+      { group: 1, label: 'B1', high: [285, 320], initial: [-.55, -.55], final: [1.35, -.65] },
+      { group: 1, label: 'B2', high: [350, 275], initial: [.95, -.2], final: [2.25, -.25] },
+      { group: 1, label: 'B3', high: [365, 355], initial: [-.15, .9], final: [1.85, .8] },
+    ];
+    const tsneNeighbor = { step: 0, timer: null, built: false, P: [], initialQ: [], finalQ: [], initialKL: 0, finalKL: 0 };
+    const tsneNeighborCopy = [
+      ['0 / 3 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.'],
+      ['1 / 3 · 무작위 지도', '오른쪽은 2차원 좌표를 아직 모르기 때문에 중앙 근처에 임시로 놓은 출발점입니다.', 'A와 B가 섞였다는 말은 원본에서 먼 두 무리가 현재 지도에서는 뒤엉켜 보인다는 뜻입니다. 이것은 데이터의 성질이 아니라 아직 틀린 배치입니다.'],
+      ['2 / 3 · P와 Q 채점', '대표로 A1–A2를 봅니다. 원본 P와 현재 지도 Q를 비교하면, 이 이웃을 더 당겨야 하는지 알 수 있습니다.', '동시에 A1–B1처럼 원본에서는 먼데 지도에서 붙은 쌍은 Q가 과하게 커져 척력을 만듭니다. 모든 쌍의 어긋남을 합한 값이 KL 발산입니다.'],
+      ['3 / 3 · KL이 작아지는 이동', '파란 화살표는 놓친 이웃을 당기는 인력, 빨간 화살표는 가짜 이웃을 떼어 놓는 척력입니다. 점들은 두 힘의 합인 기울기를 따라 조금씩 이동합니다.', '이동 뒤 같은 무리는 모이고 다른 무리는 떨어지며 KL 벌점이 낮아집니다. 실제 시뮬레이터에서는 이 한 걸음을 수백 번 반복합니다.'],
+    ];
+
+    function tsneNeighborToSVG(point) {
+      return { x: 677 + point[0] * 67, y: 270 - point[1] * 67 };
+    }
+
+    function createTSNEPoint(point, position, side) {
+      const group = document.createElementNS(SVG_NS, 'g');
+      group.classList.add('tsne-svg-point');
+      group.dataset.tsnePoint = point.label;
+      group.dataset.side = side;
+      let shape;
+      if (point.group === 0) {
+        shape = document.createElementNS(SVG_NS, 'circle');
+        shape.setAttribute('cx', position.x); shape.setAttribute('cy', position.y); shape.setAttribute('r', '16');
+      } else {
+        shape = document.createElementNS(SVG_NS, 'rect');
+        shape.setAttribute('x', position.x - 15); shape.setAttribute('y', position.y - 15); shape.setAttribute('width', '30'); shape.setAttribute('height', '30'); shape.setAttribute('rx', '6');
+      }
+      shape.setAttribute('fill', point.group === 0 ? '#e55353' : '#3478d4');
+      shape.setAttribute('stroke', '#fff'); shape.setAttribute('stroke-width', '3');
+      const label = document.createElementNS(SVG_NS, 'text');
+      label.setAttribute('x', position.x); label.setAttribute('y', position.y + 4); label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('font-size', '11'); label.setAttribute('font-weight', '900'); label.setAttribute('fill', '#fff');
+      label.textContent = point.label;
+      group.append(shape, label);
+      return group;
+    }
+
+    function createTSNEEdge(from, to, options = {}) {
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
+      line.setAttribute('stroke', options.color || '#91a8ba');
+      line.setAttribute('stroke-width', options.width || '2');
+      line.setAttribute('stroke-linecap', 'round');
+      if (options.dash) line.setAttribute('stroke-dasharray', options.dash);
+      line.classList.add('tsne-svg-edge');
+      if (options.pair) line.dataset.pair = options.pair;
+      return line;
+    }
+
+    function buildTSNENeighborMarks() {
+      if (tsneNeighbor.built) return;
+      const highPoints = $('#tsne-high-points');
+      const highEdges = $('#tsne-high-edges');
+      const lowPoints = $('#tsne-low-points');
+      const lowEdges = $('#tsne-low-edges');
+      TSNE_NEIGHBOR_POINTS.forEach((point) => highPoints.appendChild(createTSNEPoint(point, { x: point.high[0], y: point.high[1] }, 'high')));
+      for (let i = 0; i < TSNE_NEIGHBOR_POINTS.length; i += 1) {
+        for (let j = i + 1; j < TSNE_NEIGHBOR_POINTS.length; j += 1) {
+          const from = TSNE_NEIGHBOR_POINTS[i];
+          const to = TSNE_NEIGHBOR_POINTS[j];
+          if (from.group === to.group) highEdges.appendChild(createTSNEEdge({ x: from.high[0], y: from.high[1] }, { x: to.high[0], y: to.high[1] }, { color: from.group === 0 ? '#e99a9a' : '#8bb3e6', width: '6' }));
+          const lowFrom = tsneNeighborToSVG(from.initial);
+          const lowTo = tsneNeighborToSVG(to.initial);
+          const pair = `${i}-${j}`;
+          lowEdges.appendChild(createTSNEEdge(lowFrom, lowTo, { color: pair === '0-1' ? '#3478d4' : pair === '0-3' ? '#e55353' : '#c8d3dd', width: pair === '0-1' || pair === '0-3' ? '5' : '1.2', dash: pair === '0-3' ? '7 6' : '', pair }));
+        }
+      }
+      TSNE_NEIGHBOR_POINTS.forEach((point) => lowPoints.appendChild(createTSNEPoint(point, tsneNeighborToSVG(point.initial), 'low')));
+      const forceGroup = $('#tsne-force-arrows');
+      const pull = createTSNEEdge({ x: 638, y: 222 }, { x: 595, y: 245 }, { color: '#3478d4', width: '5' });
+      pull.classList.add('tsne-svg-force'); pull.setAttribute('marker-end', 'url(#tsne-arrow-blue)');
+      const repel = createTSNEEdge({ x: 630, y: 307 }, { x: 700, y: 340 }, { color: '#e55353', width: '5' });
+      repel.classList.add('tsne-svg-force'); repel.setAttribute('marker-end', 'url(#tsne-arrow-red)');
+      forceGroup.append(pull, repel);
+      tsneNeighbor.P = buildHighDimensionalP(TSNE_NEIGHBOR_POINTS);
+      tsneNeighbor.initialQ = buildLowDimensionalQ(TSNE_NEIGHBOR_POINTS.map((point) => ({ x: point.initial[0], y: point.initial[1] })));
+      tsneNeighbor.finalQ = buildLowDimensionalQ(TSNE_NEIGHBOR_POINTS.map((point) => ({ x: point.final[0], y: point.final[1] })));
+      tsneNeighbor.initialKL = calculateKLDivergence(tsneNeighbor.P, tsneNeighbor.initialQ);
+      tsneNeighbor.finalKL = calculateKLDivergence(tsneNeighbor.P, tsneNeighbor.finalQ);
+      tsneNeighbor.built = true;
+    }
+
+    function updateTSNENeighborMath(useFinal = false) {
+      const Q = useFinal ? tsneNeighbor.finalQ : tsneNeighbor.initialQ;
+      const p = tsneNeighbor.P[0][1];
+      const q = Q[0][1];
+      const gap = p - q;
+      $('#tsne-svg-p-value').textContent = p.toFixed(5);
+      $('#tsne-svg-q-value').textContent = q.toFixed(5);
+      $('#tsne-svg-gap-value').textContent = `${gap >= 0 ? '+' : ''}${gap.toFixed(5)}`;
+      $('#tsne-svg-kl-value').textContent = (useFinal ? tsneNeighbor.finalKL : tsneNeighbor.initialKL).toFixed(4);
+    }
+
+    function stopTSNENeighborAuto() {
+      if (tsneNeighbor.timer !== null) clearInterval(tsneNeighbor.timer);
+      tsneNeighbor.timer = null;
+      const button = $('[data-tsne-svg-action="auto"]');
+      if (button) button.textContent = '▶ 자동 재생';
+    }
+
+    function setTSNENeighborStep(step, keepAuto = false) {
+      buildTSNENeighborMarks();
+      if (!keepAuto) stopTSNENeighborAuto();
+      tsneNeighbor.step = clamp(Number(step), 0, 3);
+      const [label, narration, verdict] = tsneNeighborCopy[tsneNeighbor.step];
+      const badge = $('#tsne-neighbor-step');
+      badge.textContent = label; badge.dataset.step = String(tsneNeighbor.step);
+      $('#tsne-svg-narration').textContent = narration;
+      $('#tsne-svg-verdict').textContent = verdict;
+      const lowVisible = tsneNeighbor.step >= 1;
+      const compareVisible = tsneNeighbor.step >= 2;
+      const finalPosition = tsneNeighbor.step >= 3;
+      $$('.tsne-svg-point', $('#tsne-low-points')).forEach((mark, index) => {
+        mark.classList.toggle('tsne-svg-muted', !lowVisible);
+        const start = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[index].initial);
+        const finish = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[index].final);
+        mark.style.transform = finalPosition ? `translate(${(finish.x - start.x).toFixed(1)}px, ${(finish.y - start.y).toFixed(1)}px)` : 'translate(0px, 0px)';
+      });
+      $$('.tsne-svg-edge', $('#tsne-low-edges')).forEach((line) => {
+        const highlighted = line.dataset.pair === '0-1' || line.dataset.pair === '0-3';
+        line.style.opacity = compareVisible ? (highlighted ? '1' : '.13') : (lowVisible ? '.22' : '0');
+        if (finalPosition) {
+          const [i, j] = line.dataset.pair.split('-').map(Number);
+          const from = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[i].final);
+          const to = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[j].final);
+          line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
+        } else {
+          const [i, j] = line.dataset.pair.split('-').map(Number);
+          const from = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[i].initial);
+          const to = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[j].initial);
+          line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
+        }
+      });
+      $$('.tsne-svg-force', $('#tsne-force-arrows')).forEach((arrow) => arrow.classList.toggle('visible', finalPosition));
+      updateTSNENeighborMath(finalPosition);
+    }
+
+    function toggleTSNENeighborAuto() {
+      if (tsneNeighbor.timer !== null) { stopTSNENeighborAuto(); return; }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        $('#tsne-svg-verdict').textContent = '기기에서 동작 줄이기가 설정되어 있어 자동 재생 대신 이전·다음 버튼을 사용합니다.';
+        return;
+      }
+      if (tsneNeighbor.step >= 3) setTSNENeighborStep(0, true);
+      $('[data-tsne-svg-action="auto"]').textContent = 'Ⅱ 일시정지';
+      tsneNeighbor.timer = setInterval(() => {
+        if (tsneNeighbor.step >= 3) { stopTSNENeighborAuto(); return; }
+        setTSNENeighborStep(tsneNeighbor.step + 1, true);
+      }, 1800);
+    }
+
     const sharedCanvasCard = $('#shared-canvas-card');
     const sharedCanvas = $('#shared-canvas');
     const sharedContext = sharedCanvas.getContext('2d');
@@ -1285,6 +1494,7 @@
     function switchTab(tabNumber) {
       if (![1, 2, 3, 4].includes(tabNumber)) return;
       if (state.activeTab === 2 && tabNumber !== 2) stopPCAProjectionAuto();
+      if (state.activeTab === 4 && tabNumber !== 4) stopTSNENeighborAuto();
       if (state.activeTab === 4 && tabNumber !== 4 && state.tsne.running) pauseTSNE('탭 이동으로 잠시 멈췄어요');
       state.activeTab = tabNumber;
       setTabVisuals(tabNumber);
@@ -1339,6 +1549,10 @@
     $('[data-pca-action="next"]').addEventListener('click', () => setPCAProjectionStep(pcaProjection.step + 1));
     $('[data-pca-action="auto"]').addEventListener('click', togglePCAProjectionAuto);
     $('[data-pca-action="reset"]').addEventListener('click', () => setPCAProjectionStep(0));
+    $('[data-tsne-svg-action="previous"]').addEventListener('click', () => setTSNENeighborStep(tsneNeighbor.step - 1));
+    $('[data-tsne-svg-action="next"]').addEventListener('click', () => setTSNENeighborStep(tsneNeighbor.step + 1));
+    $('[data-tsne-svg-action="auto"]').addEventListener('click', toggleTSNENeighborAuto);
+    $('[data-tsne-svg-action="reset"]').addEventListener('click', () => setTSNENeighborStep(0));
     $$('[data-go-tab]').forEach((button) => button.addEventListener('click', () => {
       const target = Number(button.dataset.goTab);
       switchTab(target);
@@ -1583,6 +1797,8 @@
     $('#learning-rate').style.setProperty('--range-progress', '33.33%');
     buildPCAProjectionMarks();
     setPCAProjectionStep(0, true);
+    buildTSNENeighborMarks();
+    setTSNENeighborStep(0, true);
     applyPreset('positive');
     updateDistanceLesson(2);
     resetTSNE();
