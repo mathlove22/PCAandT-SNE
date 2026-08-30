@@ -475,7 +475,7 @@
           <button type="button" class="axis-choice preset-btn" data-pca-axis="principal" aria-pressed="true">제1주성분에 투영</button>
         </div>
         <div class="svg-lab mt-4">
-          <svg id="pca-projection-svg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="pca-svg-title pca-svg-desc">
+          <svg id="pca-projection-svg" class="edu-svg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="pca-svg-title pca-svg-desc">
             <title id="pca-svg-title">세 점 집단을 선택한 축에 투영해 1차원으로 줄이는 과정</title>
             <desc id="pca-svg-desc">위쪽 2차원 점에서 선택한 축까지 수선을 내리고, 아래쪽 1차원 수직선에 투영 결과를 표시합니다.</desc>
             <rect x="65" y="42" width="770" height="305" rx="18" fill="#ffffff" stroke="#d9e2ec"/>
@@ -599,7 +599,7 @@
             <h3 class="mt-1 text-xl font-black text-[#12355b]">“섞였다”는 말부터 KL 발산까지, 한 쌍씩 따라가기</h3>
             <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-600">왼쪽은 원본 고차원 데이터에서 계산해 둔 <strong>이웃 정답표 P</strong>, 오른쪽은 컴퓨터가 임시로 찍은 2차원 좌표에서 계산한 <strong>현재 답안 Q</strong>입니다. 색은 정답 관계를 알려 주는 표지일 뿐, 색깔 자체가 점을 움직이지는 않습니다.</p>
           </div>
-          <span id="tsne-neighbor-step" data-step="0" class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700">0 / 3 · 원본 이웃 확인</span>
+          <span id="tsne-neighbor-step" data-step="0" class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700">1 / 4 · 원본 이웃 확인</span>
         </div>
         <div class="svg-lab mt-4">
           <svg id="tsne-neighbor-svg" class="edu-svg" viewBox="0 0 900 520" role="img" aria-labelledby="tsne-svg-title tsne-svg-desc">
@@ -609,25 +609,28 @@
               <marker id="tsne-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3478d4"/></marker>
               <marker id="tsne-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e55353"/></marker>
             </defs>
-            <rect x="18" y="48" width="410" height="410" rx="20" fill="#f7fbff" stroke="#cbddeb"/>
-            <rect x="472" y="48" width="410" height="410" rx="20" fill="#fffaf6" stroke="#ecd9ca"/>
-            <text x="42" y="82" font-size="18" font-weight="900" fill="#12355b">① 고차원 원본: 이웃 정답표 P</text>
-            <text x="496" y="82" font-size="18" font-weight="900" fill="#12355b">② 2차원 지도: 현재 답안 Q</text>
-            <text x="42" y="106" font-size="12" font-weight="700" fill="#627d98">가까운 이웃은 굵은 선 · 서로 다른 무리는 먼 관계</text>
-            <text x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
-            <g id="tsne-high-edges"></g><g id="tsne-high-points"></g>
-            <g id="tsne-low-edges"></g><g id="tsne-force-arrows"></g><g id="tsne-low-points"></g>
-            <text x="222" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">P는 원본에서 한 번 정한 뒤 고정</text>
-            <text x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
+            <g id="tsne-high-panel">
+              <rect x="18" y="48" width="410" height="410" rx="20" fill="#f7fbff" stroke="#cbddeb"/>
+              <text x="42" y="82" font-size="18" font-weight="900" fill="#12355b">① 고차원 원본: 이웃 정답표 P</text>
+              <text x="42" y="106" font-size="12" font-weight="700" fill="#627d98">가까운 이웃은 굵은 선 · 서로 다른 무리는 먼 관계</text>
+              <g id="tsne-high-edges"></g><g id="tsne-high-points"></g>
+              <text x="222" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">P는 원본에서 한 번 정한 뒤 고정</text>
+            </g>
+            <g id="tsne-low-panel">
+              <rect x="472" y="48" width="410" height="410" rx="20" fill="#fffaf6" stroke="#ecd9ca"/>
+              <text x="496" y="82" font-size="18" font-weight="900" fill="#12355b">② 2차원 지도: 현재 답안 Q</text>
+              <text x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
+              <g id="tsne-low-edges"></g><g id="tsne-force-arrows"></g><g id="tsne-low-points"></g>
+              <text x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
+            </g>
           </svg>
         </div>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">같은 무리 원본 P</p><p id="tsne-svg-p-value" class="mt-1 font-mono text-lg font-black text-blue-700">—</p></div>
-          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">현재 지도 Q</p><p id="tsne-svg-q-value" class="mt-1 font-mono text-lg font-black text-emerald-700">—</p></div>
-          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">차이 P−Q</p><p id="tsne-svg-gap-value" class="mt-1 font-mono text-lg font-black text-indigo-700">—</p></div>
-          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">전체 KL 벌점</p><p id="tsne-svg-kl-value" class="mt-1 font-mono text-lg font-black text-rose-700">—</p></div>
+        <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_.65fr]">
+          <article class="stat-tile border-blue-100 bg-blue-50"><p class="text-xs font-black text-blue-800">↘ 같은 무리 A1–A2 · 놓친 진짜 이웃</p><p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-gap-value" class="font-black text-indigo-700">—</span></p><p class="mt-1 text-xs leading-5 text-slate-500">P가 더 크면 서로 당기는 인력</p></article>
+          <article class="stat-tile border-rose-100 bg-rose-50"><p class="text-xs font-black text-rose-800">↗ 다른 무리 A1–B1 · 잘못 붙은 가짜 이웃</p><p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-cross-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-cross-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-cross-gap-value" class="font-black text-rose-700">—</span></p><p class="mt-1 text-xs leading-5 text-slate-500">Q가 더 크면 서로 밀어내는 척력</p></article>
+          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">모든 쌍의 전체 KL 벌점</p><p id="tsne-svg-kl-value" class="mt-1 font-mono text-lg font-black text-rose-700">—</p><p class="mt-1 text-xs leading-5 text-slate-500">낮을수록 원본 이웃 지도를 잘 재현</p></div>
         </div>
-        <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+        <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4" aria-live="polite">
           <p id="tsne-svg-narration" class="text-sm font-black leading-6 text-indigo-900">먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.</p>
           <p id="tsne-svg-verdict" class="mt-1 text-sm leading-6 text-slate-600">오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.</p>
         </div>
@@ -941,7 +944,7 @@
     ];
 
     function pcaDataToSVG(point) {
-      return { x: 450 + point.x * 95, y: 202 - point.y * 40 };
+      return { x: 450 + point.x * 45, y: 202 - point.y * 45 };
     }
 
     function createPCAProjectionMark(point, projected = false) {
@@ -1009,7 +1012,7 @@
         ? { x1: 105, y1: 202, x2: 795, y2: 202, lx: 715, ly: 191 }
         : pcaProjection.axis === 'y'
           ? { x1: 450, y1: 82, x2: 450, y2: 325, lx: 462, ly: 108 }
-          : { x1: 146, y1: 330, x2: 754, y2: 74, lx: 665, ly: 94 };
+          : { x1: 310, y1: 342, x2: 590, y2: 62, lx: 600, ly: 76 };
       Object.entries(axisCoordinates).forEach(([key, value]) => {
         if (key === 'lx') axisLabel.setAttribute('x', value);
         else if (key === 'ly') axisLabel.setAttribute('y', value);
@@ -1089,10 +1092,10 @@
     ];
     const tsneNeighbor = { step: 0, timer: null, built: false, P: [], initialQ: [], finalQ: [], initialKL: 0, finalKL: 0 };
     const tsneNeighborCopy = [
-      ['0 / 3 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.'],
-      ['1 / 3 · 무작위 지도', '오른쪽은 2차원 좌표를 아직 모르기 때문에 중앙 근처에 임시로 놓은 출발점입니다.', 'A와 B가 섞였다는 말은 원본에서 먼 두 무리가 현재 지도에서는 뒤엉켜 보인다는 뜻입니다. 이것은 데이터의 성질이 아니라 아직 틀린 배치입니다.'],
-      ['2 / 3 · P와 Q 채점', '대표로 A1–A2를 봅니다. 원본 P와 현재 지도 Q를 비교하면, 이 이웃을 더 당겨야 하는지 알 수 있습니다.', '동시에 A1–B1처럼 원본에서는 먼데 지도에서 붙은 쌍은 Q가 과하게 커져 척력을 만듭니다. 모든 쌍의 어긋남을 합한 값이 KL 발산입니다.'],
-      ['3 / 3 · KL이 작아지는 이동', '파란 화살표는 놓친 이웃을 당기는 인력, 빨간 화살표는 가짜 이웃을 떼어 놓는 척력입니다. 점들은 두 힘의 합인 기울기를 따라 조금씩 이동합니다.', '이동 뒤 같은 무리는 모이고 다른 무리는 떨어지며 KL 벌점이 낮아집니다. 실제 시뮬레이터에서는 이 한 걸음을 수백 번 반복합니다.'],
+      ['1 / 4 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.'],
+      ['2 / 4 · 무작위 지도', '오른쪽은 2차원 좌표를 아직 모르기 때문에 중앙 근처에 임시로 놓은 출발점입니다.', 'A와 B가 섞였다는 말은 원본에서 먼 두 무리가 현재 지도에서는 뒤엉켜 보인다는 뜻입니다. 이것은 데이터의 성질이 아니라 아직 틀린 배치입니다.'],
+      ['3 / 4 · P와 Q 채점', '대표로 A1–A2와 A1–B1을 함께 봅니다. 원본 P와 현재 지도 Q의 차이가 인력과 척력의 방향을 가릅니다.', 'A1–A2는 P가 Q보다 커서 당겨야 하고, A1–B1은 Q가 P보다 커서 밀어내야 합니다. 모든 쌍의 어긋남을 합한 값이 KL 발산입니다.'],
+      ['4 / 4 · KL이 작아지는 이동', '파란 화살표는 놓친 이웃을 당기는 인력, 빨간 화살표는 가짜 이웃을 떼어 놓는 척력입니다. 점들은 두 힘의 합인 기울기를 따라 조금씩 이동합니다.', '이동 뒤 같은 무리는 모이고 다른 무리는 떨어지며 KL 벌점이 낮아집니다. 실제 시뮬레이터에서는 이 한 걸음을 수백 번 반복합니다.'],
     ];
 
     function tsneNeighborToSVG(point) {
@@ -1172,10 +1175,25 @@
       const p = tsneNeighbor.P[0][1];
       const q = Q[0][1];
       const gap = p - q;
+      const crossP = tsneNeighbor.P[0][3];
+      const crossQ = Q[0][3];
+      const crossGap = crossP - crossQ;
       $('#tsne-svg-p-value').textContent = p.toFixed(5);
       $('#tsne-svg-q-value').textContent = q.toFixed(5);
       $('#tsne-svg-gap-value').textContent = `${gap >= 0 ? '+' : ''}${gap.toFixed(5)}`;
+      $('#tsne-svg-cross-p-value').textContent = crossP.toFixed(5);
+      $('#tsne-svg-cross-q-value').textContent = crossQ.toFixed(5);
+      $('#tsne-svg-cross-gap-value').textContent = `${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)}`;
       $('#tsne-svg-kl-value').textContent = (useFinal ? tsneNeighbor.finalKL : tsneNeighbor.initialKL).toFixed(4);
+    }
+
+    function updateTSNENeighborLayout() {
+      const svg = $('#tsne-neighbor-svg');
+      const lowPanel = $('#tsne-low-panel');
+      if (!svg || !lowPanel) return;
+      const mobile = window.matchMedia('(max-width: 640px)').matches;
+      svg.setAttribute('viewBox', mobile ? '0 0 446 930' : '0 0 900 520');
+      lowPanel.setAttribute('transform', mobile ? 'translate(-454 430)' : '');
     }
 
     function stopTSNENeighborAuto() {
@@ -1505,7 +1523,7 @@
         requestAnimationFrame(() => { updateLesson12(); });
       }
       if (tabNumber === 3) requestAnimationFrame(() => { initDistanceChart(); if (state.chart) { state.chart.resize(); state.chart.update('none'); } });
-      if (tabNumber === 4) requestAnimationFrame(renderTSNE);
+      if (tabNumber === 4) { updateTSNENeighborLayout(); requestAnimationFrame(renderTSNE); }
     }
 
     $$('.lesson-tab').forEach((tab, index, tabs) => {
@@ -1786,6 +1804,7 @@
 
     window.addEventListener('resize', () => {
       requestAnimationFrame(() => {
+        updateTSNENeighborLayout();
         if (state.activeTab === 1 || state.activeTab === 2) renderSharedCanvas();
         if (state.activeTab === 3 && state.chart) state.chart.resize();
         if (state.activeTab === 4) renderTSNE();
@@ -1798,6 +1817,7 @@
     buildPCAProjectionMarks();
     setPCAProjectionStep(0, true);
     buildTSNENeighborMarks();
+    updateTSNENeighborLayout();
     setTSNENeighborStep(0, true);
     applyPreset('positive');
     updateDistanceLesson(2);

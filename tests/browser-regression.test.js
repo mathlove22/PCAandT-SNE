@@ -156,6 +156,14 @@ async function connectCdp(url) {
     assert.match(await cdp.evaluate("document.querySelector('#pca-projection-verdict').textContent"), /겹칩니다/, 'X projection must show classification overlap');
     await cdp.evaluate("document.querySelector('[data-pca-axis=\"principal\"]').click()");
     assert.match(await cdp.evaluate("document.querySelector('#pca-projection-verdict').textContent"), /세 집단/, 'principal projection must preserve three groups');
+    const projectionDot = await cdp.evaluate(`(() => {
+      const line = document.querySelector('#pca-projection-lines line');
+      const axis = document.querySelector('#pca-selected-axis');
+      const residual = { x: Number(line.getAttribute('x1')) - Number(line.getAttribute('x2')), y: Number(line.getAttribute('y1')) - Number(line.getAttribute('y2')) };
+      const direction = { x: Number(axis.getAttribute('x2')) - Number(axis.getAttribute('x1')), y: Number(axis.getAttribute('y2')) - Number(axis.getAttribute('y1')) };
+      return residual.x * direction.x + residual.y * direction.y;
+    })()`);
+    assert.ok(Math.abs(projectionDot) < 0.01, `principal-axis projection line must be perpendicular (dot=${projectionDot})`);
     await cdp.evaluate("document.querySelector('[data-pca-action=\"reset\"]').click(); document.querySelector('[data-pca-action=\"auto\"]').click()");
     await waitFor(() => cdp.evaluate("Number(document.querySelector('#pca-projection-step').dataset.step) > 0"), 'PCA autoplay did not advance', 5000);
     await cdp.evaluate("document.querySelector('#tab-3').click()");
@@ -183,6 +191,27 @@ async function connectCdp(url) {
     assert.equal(responsive.overflow, 0, 'Chart resize must not create horizontal page overflow');
     assert.ok(responsive.chart <= responsive.wrapper, 'Chart canvas must stay inside its wrapper');
 
+    await cdp.evaluate("document.querySelector('#tab-2').click()");
+    const mobilePCA = await cdp.evaluate(`(() => ({
+      svg: document.querySelector('#pca-projection-svg').getBoundingClientRect().width,
+      wrapper: document.querySelector('#pca-projection-svg').parentElement.getBoundingClientRect().width,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    }))()`);
+    assert.ok(mobilePCA.svg > 280 && mobilePCA.svg <= mobilePCA.wrapper + 1, 'PCA SVG must fill its mobile wrapper without overflowing');
+    assert.equal(mobilePCA.overflow, 0, 'PCA mobile layout must not create page overflow');
+    await cdp.evaluate("document.querySelector('#tab-4').click()");
+    const mobileTSNESVG = await cdp.evaluate(`(() => ({
+      viewBox: document.querySelector('#tsne-neighbor-svg').getAttribute('viewBox'),
+      lowTransform: document.querySelector('#tsne-low-panel').getAttribute('transform'),
+      width: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().width,
+      height: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().height,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    }))()`);
+    assert.equal(mobileTSNESVG.viewBox, '0 0 446 930', 't-SNE SVG must switch to a stacked mobile viewBox');
+    assert.match(mobileTSNESVG.lowTransform, /translate\(-454 430\)/, 'low-dimensional map must stack below the high-dimensional map');
+    assert.ok(mobileTSNESVG.height > mobileTSNESVG.width * 1.8, 'stacked SVG must reserve readable vertical space');
+    assert.equal(mobileTSNESVG.overflow, 0, 't-SNE SVG mobile layout must not create page overflow');
+
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     const initialTSNE = await cdp.evaluate(`(() => {
       document.querySelector('#tab-4').click();
@@ -197,10 +226,14 @@ async function connectCdp(url) {
       return {
         p: Number(document.querySelector('#tsne-svg-p-value').textContent),
         q: Number(document.querySelector('#tsne-svg-q-value').textContent),
-        gap: Number(document.querySelector('#tsne-svg-gap-value').textContent)
+        gap: Number(document.querySelector('#tsne-svg-gap-value').textContent),
+        crossP: Number(document.querySelector('#tsne-svg-cross-p-value').textContent),
+        crossQ: Number(document.querySelector('#tsne-svg-cross-q-value').textContent),
+        crossGap: Number(document.querySelector('#tsne-svg-cross-gap-value').textContent)
       };
     })()`);
-    assert.ok(Number.isFinite(svgPair.p) && Number.isFinite(svgPair.q) && Number.isFinite(svgPair.gap), 't-SNE SVG must expose finite P/Q/gap values');
+    assert.ok(Object.values(svgPair).every(Number.isFinite), 't-SNE SVG must expose finite same/cross P/Q/gap values');
+    assert.ok(svgPair.gap > 0 && svgPair.crossGap < 0, 'same-group pair must attract while cross-group pair repels in the mixed map');
     await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"next\"]').click()");
     assert.match(await cdp.evaluate("document.querySelector('#tsne-low-points [data-tsne-point]').style.transform"), /translate\([^0]/, 'KL step must move low-dimensional SVG points');
     await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"reset\"]').click(); document.querySelector('[data-tsne-svg-action=\"auto\"]').click()");
