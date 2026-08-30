@@ -68,7 +68,7 @@ async function connectCdp(url) {
   }
   async function evaluate(expression) {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   }
   return { socket, send, evaluate, exceptions };
@@ -132,6 +132,23 @@ async function connectCdp(url) {
       focusKey: document.activeElement.dataset.explain
     }))()`);
     assert.deepEqual(modalClosed, { hidden: 'true', focusKey: 'covariance' });
+
+    await cdp.evaluate(`(() => {
+      document.querySelector('#tab-2').click();
+      document.querySelector('[data-pca-axis="x"]').click();
+      document.querySelector('[data-pca-action="next"]').click();
+      document.querySelector('[data-pca-action="next"]').click();
+      document.querySelector('[data-pca-action="next"]').click();
+    })()`);
+    assert.match(await cdp.evaluate("document.querySelector('#pca-projection-verdict').textContent"), /겹칩니다/, 'X projection must show classification overlap');
+    await cdp.evaluate("document.querySelector('[data-pca-axis=\"principal\"]').click()");
+    assert.match(await cdp.evaluate("document.querySelector('#pca-projection-verdict').textContent"), /세 집단/, 'principal projection must preserve three groups');
+    await cdp.evaluate("document.querySelector('[data-pca-action=\"reset\"]').click(); document.querySelector('[data-pca-action=\"auto\"]').click()");
+    await waitFor(() => cdp.evaluate("Number(document.querySelector('#pca-projection-step').dataset.step) > 0"), 'PCA autoplay did not advance', 5000);
+    await cdp.evaluate("document.querySelector('#tab-3').click()");
+    const pausedPCAStep = await cdp.evaluate("Number(document.querySelector('#pca-projection-step').dataset.step)");
+    await sleep(2100);
+    assert.equal(await cdp.evaluate("Number(document.querySelector('#pca-projection-step').dataset.step)"), pausedPCAStep, 'PCA autoplay must stop after leaving lesson 2');
 
     await cdp.evaluate("document.querySelector('#tab-3').click()");
     await waitFor(() => cdp.evaluate("typeof Chart !== 'undefined' && document.querySelector('#distance-chart').width > 0"), 'Chart.js did not initialize');

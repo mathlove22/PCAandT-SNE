@@ -57,6 +57,13 @@ includes(/id="cov-matrix"/, 'covariance matrix is required');
 includes(/id="explained-bar"/, 'explained variance progress bar is required');
 includes(/id="discriminant-value"/, 'numeric discriminant output is required');
 includes(/function drawDataArrow/, 'PCA arrows must be mapped through data coordinates');
+includes(/id="pca-projection-lab"/, 'PCA intuition lab is required');
+includes(/id="pca-projection-svg"[^>]*viewBox=/, 'responsive PCA SVG is required');
+includes(/data-pca-axis="x"[\s\S]*data-pca-axis="y"[\s\S]*data-pca-axis="principal"/, 'three projection choices are required');
+includes(/function setPCAProjectionStep/, 'PCA step controller is required');
+includes(/function setPCAProjectionAxis/, 'PCA axis controller is required');
+includes(/function stopPCAProjectionAuto/, 'PCA autoplay cleanup is required');
+includes(/prefers-reduced-motion:\s*reduce/, 'reduced motion must be respected');
 
 includes(/id="distance-slider"[^>]*min="0"[^>]*max="5"[^>]*step="0\.01"/, 'distance slider range must be 0..5 by 0.01');
 includes(/id="distance-chart"/, 'distance chart canvas is required');
