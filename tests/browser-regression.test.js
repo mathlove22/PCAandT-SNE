@@ -1,0 +1,223 @@
+const assert = require('node:assert/strict');
+const childProcess = require('node:child_process');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+
+const projectRoot = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(projectRoot, 'index.html'));
+const browserCandidates = [
+  process.env.EDGE_PATH,
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+].filter(Boolean);
+const browserPath = browserCandidates.find(fs.existsSync);
+assert.ok(browserPath, 'Edge or Chrome is required for browser regression tests');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(check, message, timeout = 12000) {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    const result = await check();
+    if (result) return result;
+    await sleep(80);
+  }
+  throw new Error(message);
+}
+
+function startServer() {
+  const server = http.createServer((request, response) => {
+    if (request.url === '/' || request.url.startsWith('/index.html')) {
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      response.end(html);
+      return;
+    }
+    response.writeHead(404);
+    response.end('Not found');
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+async function connectCdp(url) {
+  const socket = new WebSocket(url);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+  let nextId = 0;
+  const pending = new Map();
+  const exceptions = [];
+  socket.addEventListener('message', (event) => {
+    const message = JSON.parse(event.data);
+    if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails.text);
+    if (!message.id || !pending.has(message.id)) return;
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) reject(new Error(message.error.message));
+    else resolve(message.result);
+  });
+  function send(method, params = {}) {
+    const id = ++nextId;
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async function evaluate(expression) {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+    return result.result.value;
+  }
+  return { socket, send, evaluate, exceptions };
+}
+
+(async () => {
+  const server = await startServer();
+  const address = server.address();
+  const appUrl = `http://127.0.0.1:${address.port}/index.html`;
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'dimension-simulator-edge-'));
+  const browser = childProcess.spawn(browserPath, [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    '--disable-breakpad', '--disable-crash-reporter',
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, appUrl,
+  ], { stdio: 'ignore', windowsHide: true });
+  let cdp;
+  try {
+    const portFile = path.join(profile, 'DevToolsActivePort');
+    await waitFor(() => fs.existsSync(portFile), 'Browser debugging port was not created');
+    const [port] = fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/);
+    const targets = await waitFor(async () => {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+        const list = await response.json();
+        return list.find((item) => item.type === 'page' && item.url.includes('index.html'));
+      } catch { return null; }
+    }, 'App page target was not created');
+    cdp = await connectCdp(targets.webSocketDebuggerUrl);
+    await cdp.send('Runtime.enable');
+    await cdp.send('Page.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await waitFor(() => cdp.evaluate("document.readyState === 'complete'"), 'App did not finish loading');
+
+    await cdp.evaluate("document.querySelector('[data-preset=\"handcalc\"]').click()");
+    const handcalc = await cdp.evaluate(`(() => ({
+      count: document.querySelector('#point-count').textContent,
+      matrix: ['#matrix-xx','#matrix-xy','#matrix-yx','#matrix-yy'].map((selector) => document.querySelector(selector).textContent),
+      lambdas: [document.querySelector('#lambda-1').textContent, document.querySelector('#lambda-2').textContent],
+      explained: document.querySelector('#explained-value').textContent
+    }))()`);
+    assert.deepEqual(handcalc, { count: '4개 점', matrix: ['2.000', '1.000', '1.000', '2.000'], lambdas: ['3.000', '1.000'], explained: '75.0%' });
+
+    await cdp.evaluate("document.querySelector('[data-explain=\"covariance\"]').click()");
+    const textbookModal = await cdp.evaluate(`(() => {
+      const modal = document.querySelector('#concept-modal');
+      return {
+        title: document.querySelector('#concept-modal-title').textContent,
+        fields: [...modal.querySelectorAll('[data-modal-field]')].map((node) => node.textContent.trim()),
+        hidden: modal.getAttribute('aria-hidden'),
+        currentStep: document.querySelector('[data-inquiry-step][aria-current="step"]').dataset.inquiryStep
+      };
+    })()`);
+    assert.equal(textbookModal.title, '공분산');
+    assert.equal(textbookModal.fields.length, 6);
+    assert.ok(textbookModal.fields.every((text) => text.length > 8), 'modal needs six substantial explanations');
+    assert.equal(textbookModal.hidden, 'false');
+    assert.equal(textbookModal.currentStep, '1');
+    await cdp.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
+    const modalClosed = await cdp.evaluate(`(() => ({
+      hidden: document.querySelector('#concept-modal').getAttribute('aria-hidden'),
+      focusKey: document.activeElement.dataset.explain
+    }))()`);
+    assert.deepEqual(modalClosed, { hidden: 'true', focusKey: 'covariance' });
+
+    await cdp.evaluate("document.querySelector('#tab-3').click()");
+    await waitFor(() => cdp.evaluate("typeof Chart !== 'undefined' && document.querySelector('#distance-chart').width > 0"), 'Chart.js did not initialize');
+    const gapMeaning = await cdp.evaluate(`(() => {
+      const slider = document.querySelector('#distance-slider');
+      slider.value = '2';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      return { gap: document.querySelector('#similarity-gap').textContent, verdict: document.querySelector('#force-verdict').textContent };
+    })()`);
+    assert.equal(gapMeaning.gap, '-0.181684');
+    assert.match(gapMeaning.verdict, /척력/, 'Q > P needs an explicit repulsion interpretation');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+    await sleep(250);
+    const responsive = await cdp.evaluate(`(() => ({
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      chart: document.querySelector('#distance-chart').clientWidth,
+      wrapper: document.querySelector('.chart-wrap').clientWidth
+    }))()`);
+    assert.equal(responsive.overflow, 0, 'Chart resize must not create horizontal page overflow');
+    assert.ok(responsive.chart <= responsive.wrapper, 'Chart canvas must stay inside its wrapper');
+
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    const initialTSNE = await cdp.evaluate(`(() => {
+      document.querySelector('#tab-4').click();
+      return { kl: Number(document.querySelector('#kl-value').textContent), same: document.querySelector('#same-pair-values').textContent, cross: document.querySelector('#cross-pair-values').textContent };
+    })()`);
+    assert.ok(initialTSNE.kl > 0, 'initial actual KL must be positive');
+    assert.match(initialTSNE.same, /p−q/, 'same-color pair inspector must be populated');
+    assert.match(initialTSNE.cross, /p−q/, 'cross-color pair inspector must be populated');
+    await cdp.evaluate("document.querySelector('#tsne-toggle').click()");
+    await waitFor(() => cdp.evaluate("Number(document.querySelector('#epoch-value').textContent) >= 60"), 't-SNE did not advance');
+    const optimizedKL = await cdp.evaluate("Number(document.querySelector('#kl-value').textContent)");
+    assert.ok(optimizedKL < initialTSNE.kl, `actual KL must decrease (${initialTSNE.kl} → ${optimizedKL})`);
+    await cdp.evaluate("document.querySelector('#tab-1').click()");
+    const pausedEpoch = await cdp.evaluate("Number(document.querySelector('#epoch-value').textContent)");
+    await sleep(350);
+    await cdp.evaluate("document.querySelector('#tab-4').click()");
+    await sleep(250);
+    const paused = await cdp.evaluate(`(() => ({
+      epoch: Number(document.querySelector('#epoch-value').textContent),
+      button: document.querySelector('#tsne-toggle').textContent
+    }))()`);
+    assert.equal(paused.epoch, pausedEpoch, 't-SNE epoch must stay paused across tab changes');
+    assert.match(paused.button, /계속하기/, 't-SNE must clearly offer resume after a tab change');
+    await cdp.evaluate("document.querySelector('#tsne-toggle').click()");
+    await waitFor(() => cdp.evaluate(`Number(document.querySelector('#epoch-value').textContent) > ${pausedEpoch}`), 't-SNE did not resume');
+    await cdp.evaluate("document.querySelector('#tsne-toggle').click(); document.querySelector('#tab-1').click()");
+
+    const beforeKeyboard = await cdp.evaluate("Number(document.querySelector('#point-count').textContent.match(/\\d+/)[0])");
+    await cdp.evaluate(`(() => {
+      const canvas = document.querySelector('#shared-canvas');
+      canvas.focus();
+      canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    })()`);
+    const keyboard = await cdp.evaluate(`(() => ({
+      count: Number(document.querySelector('#point-count').textContent.match(/\\d+/)[0]),
+      live: document.querySelector('#canvas-live').textContent
+    }))()`);
+    assert.equal(keyboard.count, beforeKeyboard + 1, 'Enter must add a point');
+    assert.match(keyboard.live, /X 0\.15/, 'ArrowRight must move the keyboard-selected point');
+    await cdp.evaluate("document.querySelector('#tab-2').click()");
+    const shared = await cdp.evaluate(`(() => ({
+      count: Number(document.querySelector('#point-count').textContent.match(/\\d+/)[0]),
+      parent: document.querySelector('#shared-canvas-card').parentElement.id,
+      copies: document.querySelectorAll('#shared-canvas-card').length
+    }))()`);
+    assert.deepEqual(shared, { count: keyboard.count, parent: 'shared-slot-2', copies: 1 });
+    assert.deepEqual(cdp.exceptions, [], 'No browser runtime exceptions are allowed');
+    console.log('PASS: responsive resize, t-SNE lifecycle, keyboard input, and shared DOM verified');
+  } finally {
+    if (cdp?.socket) cdp.socket.close();
+    if (browser.exitCode === null) {
+      const exited = new Promise((resolve) => browser.once('exit', resolve));
+      browser.kill();
+      await Promise.race([exited, sleep(2000)]);
+    }
+    await new Promise((resolve) => server.close(resolve));
+    if (profile.startsWith(os.tmpdir() + path.sep)) {
+      await waitFor(() => {
+        try { fs.rmSync(profile, { recursive: true, force: true }); return true; }
+        catch (error) { if (error.code === 'EBUSY' || error.code === 'EPERM') return false; throw error; }
+      }, 'Temporary browser profile stayed locked', 4000);
+    }
+  }
+})().catch((error) => {
+  console.error(error.stack || error.message);
+  process.exitCode = 1;
+});
