@@ -333,6 +333,37 @@
       </div>
     </nav>
 
+    <details id="curriculum-settings" class="soft-card mb-6 rounded-2xl p-4 sm:px-5" open>
+      <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-sm font-black text-[#12355b]">⚙️ 수업 표시 설정</span>
+          <span id="settings-mode-badge" class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">교과서 기본 모드</span>
+        </div>
+        <span class="text-xs font-bold text-slate-500">교과서를 넘어서는 표현·심화 기법은 아래 체크로 켜고 끌 수 있습니다</span>
+      </summary>
+      <div class="mt-3 grid gap-2.5 border-t border-slate-200/80 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs leading-5 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+          <input id="opt-natural-log" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600">
+          <span><strong class="block text-slate-800">자연로그(ln) 사용</strong><span class="text-slate-500">미체크: 교과서 밑 2 로그(log₂)</span></span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs leading-5 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+          <input id="opt-physics-terms" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600">
+          <span><strong class="block text-slate-800">인력·척력 물리 비유 용어</strong><span class="text-slate-500">미체크: 교과서 ‘가까워짐·멀어짐’</span></span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs leading-5 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+          <input id="opt-raw-pq-compare" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600">
+          <span><strong class="block text-slate-800">3차시 원시 점수 P−Q 해석</strong><span class="text-slate-500">미체크: 교과서 w(D), w(d) 점수만</span></span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs leading-5 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+          <input id="opt-early-exaggeration" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600">
+          <span><strong class="block text-slate-800">t-SNE 초기 과장 적용</strong><span class="text-slate-500">미체크: 교과서 순수 경사하강법</span></span>
+        </label>
+      </div>
+      <div class="mt-2.5 flex justify-end">
+        <button id="reset-curriculum-settings" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50">교과서 기본값으로 초기화</button>
+      </div>
+    </details>
+
     <section id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
       <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -529,53 +560,57 @@
       </div>
       <div id="lesson-3-story" class="story-card mb-6 rounded-2xl p-5">
         <p class="text-xs font-black tracking-wide text-emerald-700">이전 이야기 → 이번 탐구</p>
-        <h3 class="mt-1 font-black text-[#12355b]">PCA가 놓칠 수 있는 ‘가까운 이웃’을 지키기 위해, 거리를 닮음 점수로 번역합니다.</h3>
-        <p class="mt-3 text-sm leading-7 text-slate-600">고차원 원본에서 계산한 <button type="button" class="concept-chip" data-explain="p-score" data-lesson="3">P</button>와 현재 2차원 지도에서 계산한 <button type="button" class="concept-chip" data-explain="q-score" data-lesson="3">Q</button>를 비교합니다. <button type="button" class="concept-chip" data-explain="heavy-tail" data-lesson="3">t분포의 두꺼운 꼬리</button>는 서로 다른 무리가 좁은 화면에서 충분히 멀어질 공간을 만들어 줍니다.</p>
+        <h3 class="mt-1 font-black text-[#12355b]">PCA가 놓칠 수 있는 ‘가까운 이웃’을 지키기 위해, 거리를 유사도 점수로 바꿉니다.</h3>
+        <p id="lesson3-story-text" class="mt-3 text-sm leading-7 text-slate-600">고차원에서는 <button type="button" class="concept-chip" data-explain="p-score" data-lesson="3">유사도 점수 w(D)</button>, 저차원 지도에서는 <button type="button" class="concept-chip" data-explain="q-score" data-lesson="3">t분포 점수 w(d)</button>를 구한 뒤, 전체 합으로 정규화해 이웃 확률 P, Q를 만듭니다. <button type="button" class="concept-chip" data-explain="heavy-tail" data-lesson="3">t분포의 두꺼운 꼬리</button>는 좁은 화면에서 점들이 몰리는 혼잡 문제를 완화합니다.</p>
       </div>
       <div id="distance-layout" class="grid min-w-0 gap-x-6 gap-y-6 lg:grid-cols-[minmax(290px,.65fr)_minmax(0,1.35fr)]">
         <aside class="min-w-0 space-y-5">
           <div class="soft-card rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between"><label for="distance-slider" class="font-black text-[#12355b]">두 점 사이의 거리 $d$</label><output id="distance-value" for="distance-slider" class="rounded-xl bg-[#12355b] px-3 py-1.5 font-mono text-lg font-black text-white">2.00</output></div>
+            <div class="flex items-center justify-between"><label for="distance-slider" class="font-black text-[#12355b]">두 점 사이의 거리 $d$ (또는 $D$)</label><output id="distance-value" for="distance-slider" class="rounded-xl bg-[#12355b] px-3 py-1.5 font-mono text-lg font-black text-white">2.00</output></div>
             <input id="distance-slider" class="mt-6" type="range" min="0" max="5" step="0.01" value="2" aria-label="두 점 사이의 거리">
             <div class="mt-3 flex justify-between text-xs font-bold text-slate-400"><span>0.00 · 아주 가까움</span><span>5.00 · 아주 멂</span></div>
           </div>
           <div class="soft-card rounded-2xl p-5">
-            <p class="text-xs font-black text-slate-500">같은 거리, 다른 확률 규칙</p>
-            <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-800">아래 P와 Q는 모든 점 쌍을 합해 1로 정규화하기 전의 <strong>닮음 점수</strong>입니다. 4차시에서는 이 점수들을 실제 확률로 바꾸어 비교합니다.</p>
+            <p class="text-xs font-black text-slate-500">같은 거리, 두 가지 유사도 점수 규칙</p>
+            <p id="lesson3-raw-note" class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-800">아래 w(D)와 w(d)는 정규화하기 전의 <strong>닮음(유사도) 점수</strong>입니다. 전체 합으로 나누어야 4차시의 이웃 확률 P, Q가 됩니다.</p>
             <div class="mt-4 space-y-3">
-              <div class="rounded-xl border border-red-100 bg-red-50 p-4"><div class="flex items-center justify-between gap-3"><span class="text-sm font-black text-red-700">고차원 정규분포</span><strong id="p-value" class="stat-value text-xl text-red-700">0.018316</strong></div><p class="mt-1 text-xs text-red-600">$P\propto\exp(-d^2)$ · 빠르게 작아짐</p></div>
-              <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4"><div class="flex items-center justify-between gap-3"><span class="text-sm font-black text-emerald-700">저차원 t분포</span><strong id="q-value" class="stat-value text-xl text-emerald-700">0.200000</strong></div><p class="mt-1 text-xs text-emerald-600">$Q\propto1/(1+d^2)$ · 꼬리가 두꺼움</p></div>
+              <div class="rounded-xl border border-red-100 bg-red-50 p-4"><div class="flex items-center justify-between gap-3"><span id="lesson3-p-title" class="text-sm font-black text-red-700">고차원 유사도 점수 w(D)</span><strong id="p-value" class="stat-value text-xl text-red-700">0.018316</strong></div><p id="lesson3-p-formula" class="mt-1 font-mono text-xs text-red-600">w(D) = exp(−D²) · 빠르게 작아짐</p></div>
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4"><div class="flex items-center justify-between gap-3"><span id="lesson3-q-title" class="text-sm font-black text-emerald-700">저차원 t분포 점수 w(d)</span><strong id="q-value" class="stat-value text-xl text-emerald-700">0.200000</strong></div><p id="lesson3-q-formula" class="mt-1 font-mono text-xs text-emerald-600">w(d) = 1/(1+d²) · 꼬리가 두꺼움</p></div>
             </div>
             <p id="tail-comparison" class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm font-bold leading-6 text-slate-600">같은 거리에서 t분포 값이 정규분포보다 약 10.9배 큽니다.</p>
-            <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-              <div class="flex items-center justify-between gap-3"><span class="text-xs font-black text-indigo-700">두 규칙의 차이 $P-Q$</span><output id="similarity-gap" class="font-mono text-lg font-black text-indigo-800">-0.181684</output></div>
+            <div id="lesson3-textbook-score-note" class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs leading-6 text-emerald-950">
+              <p class="font-black text-emerald-800">📘 교과서 정리: 점수 w(d)에서 확률 P, Q로</p>
+              <p class="mt-1">지금 보는 값은 한 쌍의 거리만으로 계산한 <strong>유사도 점수 w(d)</strong>입니다. 실제 방향 판정(p &gt; q / p &lt; q)은 모든 점 쌍의 점수를 합해 1로 <strong>정규화한 확률 P, Q</strong>를 만든 뒤 4차시에서 비교합니다.</p>
+            </div>
+            <div id="lesson3-pq-compare-box" class="mt-4 hidden rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+              <div class="flex items-center justify-between gap-3"><span class="text-xs font-black text-indigo-700">두 규칙의 차이 P−Q</span><output id="similarity-gap" class="font-mono text-lg font-black text-indigo-800">-0.181684</output></div>
               <div class="mt-3 h-3 overflow-hidden rounded-full bg-white" aria-label="P와 Q의 차이 크기"><div id="gap-bar" class="h-full rounded-full bg-indigo-500 transition-[width] duration-200" style="width:18.2%"></div></div>
-              <p id="force-verdict" class="mt-3 text-sm font-black leading-6 text-indigo-900">Q가 더 큼 → 정규화 뒤에도 이 관계라면 두 점은 너무 가까이 표현된 것이므로 척력 쪽으로 고칩니다.</p>
-              <p class="mt-2 text-xs leading-5 text-indigo-700">중요: 실제 인력·척력은 한 쌍의 원시 점수만이 아니라, <strong>모든 점 쌍을 정규화한 확률 $p_{ij},q_{ij}$</strong>의 차이로 결정됩니다.</p>
+              <p id="force-verdict" class="mt-3 text-sm font-black leading-6 text-indigo-900">Q가 더 큼 → 정규화 뒤에도 이 관계라면 두 점은 너무 가까이 표현된 것이므로 멀어지도록 고칩니다.</p>
+              <p class="mt-2 text-xs leading-5 text-indigo-700">중요: 실제 이동 방향은 한 쌍의 원시 점수만이 아니라, <strong>모든 점 쌍을 정규화한 확률 pᵢⱼ, qᵢⱼ</strong>의 차이로 결정됩니다.</p>
             </div>
           </div>
         </aside>
         <div class="soft-card min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-black tracking-wide text-slate-500">PROBABILITY KERNELS</p><h3 class="font-black text-[#12355b]">거리에 따른 닮음 확률</h3></div><div class="flex gap-4 text-xs font-bold text-slate-600"><span class="flex items-center gap-2"><i class="legend-dot bg-red-500"></i>정규분포</span><span class="flex items-center gap-2"><i class="legend-dot bg-emerald-600"></i>t분포</span></div></div>
-          <div class="chart-wrap"><canvas id="distance-chart" aria-label="정규분포와 t분포의 거리별 확률 비교 그래프" role="img"></canvas></div>
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-black tracking-wide text-slate-500">SIMILARITY SCORE CURVES</p><h3 id="lesson3-chart-title" class="font-black text-[#12355b]">거리에 따른 유사도 점수 w(d) 비교</h3></div><div class="flex gap-4 text-xs font-bold text-slate-600"><span class="flex items-center gap-2"><i class="legend-dot bg-red-500"></i><span id="lesson3-legend-p">고차원 w(D)</span></span><span class="flex items-center gap-2"><i class="legend-dot bg-emerald-600"></i><span id="lesson3-legend-q">저차원 w(d)</span></span></div></div>
+          <div class="chart-wrap"><canvas id="distance-chart" aria-label="정규분포와 t분포의 거리별 유사도 점수 비교 그래프" role="img"></canvas></div>
         </div>
       </div>
       <section id="distance-example-table" class="soft-card mt-6 rounded-2xl p-5 sm:p-6">
         <p class="text-xs font-black tracking-wide text-indigo-700">숫자로 읽는 두꺼운 꼬리</p>
         <h3 class="mt-1 text-lg font-black text-[#12355b]">거리가 멀어질수록 두 규칙의 차이는 어떤 역할을 할까?</h3>
-        <p class="mt-2 text-sm leading-7 text-slate-600">정규분포 점수 P는 ‘원본에서 정말 가까운 이웃’을 빠르게 골라냅니다. 반면 t분포 점수 Q는 먼 거리에서도 0이 되지 않아, 현재 2차원 지도에서 서로 다른 무리를 더 멀리 밀어낼 수 있는 여지를 남깁니다.</p>
+        <p id="lesson3-table-desc" class="mt-2 text-sm leading-7 text-slate-600">정규 분포 점수 w(D)=e⁻ᴰ²는 가까운 이웃에만 큰 값을 남기고 빠르게 0에 가까워집니다. 반면 t분포 점수 w(d)=1/(1+d²)는 먼 거리에서도 천천히 감소하여, 2차원 지도에서 서로 다른 무리를 멀리 배치할 공간을 남깁니다.</p>
         <div class="mt-4 overflow-x-auto">
-          <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="px-3 py-2">거리 $d$</th><th class="px-3 py-2">$e^{-d^2}$</th><th class="px-3 py-2">$1/(1+d^2)$</th><th class="px-3 py-2">읽는 방법</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-3 py-3 font-black">0</td><td class="px-3 py-3 font-mono">1.0000</td><td class="px-3 py-3 font-mono">1.0000</td><td class="px-3 py-3">두 점이 겹치면 두 규칙 모두 최대 닮음</td></tr><tr><td class="px-3 py-3 font-black">1</td><td class="px-3 py-3 font-mono">0.3679</td><td class="px-3 py-3 font-mono">0.5000</td><td class="px-3 py-3">Q가 조금 더 천천히 감소</td></tr><tr><td class="px-3 py-3 font-black">2</td><td class="px-3 py-3 font-mono">0.0183</td><td class="px-3 py-3 font-mono">0.2000</td><td class="px-3 py-3">P는 거의 0, Q는 아직 남아 군집 사이 간격을 벌릴 여유</td></tr><tr><td class="px-3 py-3 font-black">3</td><td class="px-3 py-3 font-mono">0.0001</td><td class="px-3 py-3 font-mono">0.1000</td><td class="px-3 py-3">초록 꼬리가 멀리까지 이어지는 구간</td></tr></tbody></table>
+          <table class="min-w-full text-left text-sm"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="px-3 py-2">거리 $d$</th><th id="lesson3-table-h1" class="px-3 py-2">$w(D)=e^{-D^2}$</th><th id="lesson3-table-h2" class="px-3 py-2">$w(d)=1/(1+d^2)$</th><th class="px-3 py-2">읽는 방법</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-3 py-3 font-black">0</td><td class="px-3 py-3 font-mono">1.0000</td><td class="px-3 py-3 font-mono">1.0000</td><td class="px-3 py-3">두 점이 겹치면 두 규칙 모두 최대 점수 1</td></tr><tr><td class="px-3 py-3 font-black">1</td><td class="px-3 py-3 font-mono">0.3679</td><td class="px-3 py-3 font-mono">0.5000</td><td class="px-3 py-3">t분포 점수가 조금 더 천천히 감소</td></tr><tr><td class="px-3 py-3 font-black">2</td><td class="px-3 py-3 font-mono">0.0183</td><td class="px-3 py-3 font-mono">0.2000</td><td class="px-3 py-3">정규 분포 점수는 0에 가까움, t분포는 여유가 남음</td></tr><tr><td class="px-3 py-3 font-black">3</td><td class="px-3 py-3 font-mono">0.0001</td><td class="px-3 py-3 font-mono">0.1000</td><td class="px-3 py-3">초록 꼬리가 멀리까지 이어지는 구간</td></tr></tbody></table>
         </div>
-        <div class="mt-4 grid gap-3 md:grid-cols-3"><p class="rounded-xl bg-red-50 p-4 text-sm leading-6 text-red-800"><strong>① 원본 P:</strong> 고차원에서 꼭 지켜야 할 가까운 이웃 관계를 정합니다.</p><p class="rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-800"><strong>② 지도 Q:</strong> 현재 2차원 배치가 그 관계를 얼마나 닮았는지 측정합니다.</p><p class="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800"><strong>③ P−Q:</strong> 양수면 더 당기고, 음수면 더 밀어 위치를 수정합니다.</p></div>
+        <div class="mt-4 grid gap-3 md:grid-cols-3"><p id="lesson3-step1" class="rounded-xl bg-red-50 p-4 text-sm leading-6 text-red-800"><strong>① 유사도 점수 w(D):</strong> 고차원 거리 D를 정규 분포 점수로 바꾸고 정규화해 P를 정합니다.</p><p id="lesson3-step2" class="rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-800"><strong>② 유사도 점수 w(d):</strong> 2차원 거리 d를 t분포 점수로 바꾸고 정규화해 Q를 구합니다.</p><p id="lesson3-step3" class="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800"><strong>③ P와 Q 비교:</strong> p &gt; q면 가까워지도록, p &lt; q면 멀어지도록 좌표를 고칩니다.</p></div>
       </section>
       <div id="lesson-3-next" class="bridge-card mt-6 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs font-black text-blue-700">다음 이야기</p><p class="mt-1 font-bold leading-6 text-[#12355b]">이제 모든 점 쌍마다 P와 Q가 생겼습니다. 두 이웃 지도의 차이를 어떻게 한 숫자로 재고 줄일까요?</p></div><button type="button" class="secondary-btn shrink-0" data-go-tab="4">KL 발산을 줄이러 가기 →</button></div>
       <article id="lesson-3-concept" class="concept-card mt-7 rounded-2xl p-5 sm:p-7">
         <h3 class="relative z-10 text-lg font-black text-[#12355b]">📖 교과서 개념 돋보기</h3>
-        <button type="button" class="open-textbook-modal secondary-btn relative z-10 mt-3" data-explain="p-score">P·Q 교과서 설명 보기</button>
+        <button id="lesson3-concept-btn" type="button" class="open-textbook-modal secondary-btn relative z-10 mt-3" data-explain="p-score">유사도 점수·확률 교과서 설명 보기</button>
         <div class="relative z-10 mt-4 grid gap-5 md:grid-cols-[.9fr_1.1fr]">
           <div><p class="font-black text-emerald-800">혼잡 문제 = 대도시 원룸으로 이사하기</p><p class="mt-1 text-sm leading-6 text-slate-600">수백 차원의 넓은 집에 있던 점들을 좁은 2차원 방으로 옮기면 모두 중앙에 시꺼멓게 뭉치기 쉽습니다. 멀리 떨어져야 할 점을 놓을 자리가 부족하기 때문입니다.</p></div>
-          <div><p class="font-black text-emerald-800">두꺼운 꼬리 = 멀리 밀어낼 여유</p><p class="mt-1 text-sm leading-6 text-slate-600">t분포는 거리가 커져도 확률이 천천히 줄어드는 ‘두꺼운 꼬리’를 가집니다. 그래서 저차원에서 서로 다른 점 사이에 더 강한 척력이 생겨, 각 무리가 차지할 공간을 확보합니다.</p></div>
+          <div><p class="font-black text-emerald-800">두꺼운 꼬리 = 공간을 확보하는 여유</p><p id="lesson3-concept-tail" class="mt-1 text-sm leading-6 text-slate-600">t분포는 거리가 커져도 점수가 천천히 줄어드는 ‘두꺼운 꼬리’를 가집니다. 그래서 적당히 떨어진 점들을 멀리 배치한 채로도 원래 확률에 맞출 수 있어 혼잡 문제를 완화합니다.</p></div>
         </div>
       </article>
     </section>
@@ -588,7 +623,7 @@
       <div id="lesson-4-story" class="story-card mb-6 rounded-2xl p-5">
         <p class="text-xs font-black tracking-wide text-emerald-700">앞의 세 수학 도구가 한곳에서 만납니다</p>
         <h3 class="mt-1 font-black text-[#12355b]">P와 Q로 만든 두 이웃 지도를 비교하고, 틀린 만큼 점의 위치를 고칩니다.</h3>
-        <p class="mt-3 text-sm leading-7 text-slate-600"><button type="button" class="concept-chip" data-explain="kl" data-lesson="4">KL 발산</button>은 원본 이웃 지도 P와 현재 지도 Q의 차이를 재는 벌점입니다. <button type="button" class="concept-chip" data-explain="gradient" data-lesson="4">경사하강법</button>은 벌점이 줄어드는 쪽으로 한 걸음씩 움직이고, 그 결과 <button type="button" class="concept-chip" data-explain="attraction-repulsion" data-lesson="4">인력과 척력</button>이 눈에 보이는 군집을 만듭니다.</p>
+        <p id="lesson4-story-desc" class="mt-3 text-sm leading-7 text-slate-600"><button type="button" class="concept-chip" data-explain="kl" data-lesson="4">KL 발산</button>은 원본 이웃 지도 P와 현재 지도 Q의 차이를 재는 벌점입니다. <button type="button" class="concept-chip" data-explain="gradient" data-lesson="4">경사하강법</button>은 벌점이 줄어드는 쪽으로 한 걸음씩 움직이고, <button id="lesson4-force-chip" type="button" class="concept-chip" data-explain="attraction-repulsion" data-lesson="4">가까워짐·멀어짐 작용</button>이 반복되며 군집이 드러납니다.</p>
         <p id="mixed-position-explanation" class="mt-3 rounded-xl bg-white/80 px-4 py-3 text-sm font-bold leading-6 text-slate-700"><strong>‘섞여 있다’의 정확한 뜻:</strong> 색은 고차원에서 이미 알고 있는 이웃 무리(A/B)를 나타내지만, 처음 2차원 좌표는 중앙 주변에 무작위로 놓은 임시 답입니다. 즉 빨강·파랑이 가까이 보인다고 실제로 닮았다는 뜻은 아직 아닙니다.</p>
       </div>
       <section id="tsne-neighbor-lab" class="soft-card mb-6 rounded-2xl p-5 sm:p-6">
@@ -627,22 +662,22 @@
         <div id="tsne-svg-kl-formula-bar" class="mt-4 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-black tracking-wide text-emerald-300">KL 발산 계산식</span>
-            <span class="font-mono text-xs text-slate-300">KL(P ‖ Q) = Σ pᵢⱼ · ln(pᵢⱼ / qᵢⱼ)</span>
+            <span id="tsne-svg-formula-expr" class="font-mono text-xs text-slate-300">D_KL(P ‖ Q) = Σ pᵢⱼ · log₂(pᵢⱼ / qᵢⱼ)</span>
           </div>
           <p id="tsne-svg-kl-formula-live" class="mt-1.5 font-mono text-xs leading-6 text-amber-200 sm:text-sm">준비: 원본 이웃 정답표 P를 먼저 확인합니다.</p>
         </div>
         <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_.7fr]">
           <article class="stat-tile border-blue-100 bg-blue-50">
-            <p class="text-xs font-black text-blue-800">↘ 붙을 때 (인력 예시) · 같은 무리 A1–A2</p>
+            <p id="tsne-svg-attract-title" class="text-xs font-black text-blue-800">↘ 붙을 때 (가까워지도록 작용) · 같은 무리 A1–A2</p>
             <p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-gap-value" class="font-black text-indigo-700">—</span></p>
-            <p id="tsne-svg-attract-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-blue-900">p·ln(p/q) 계산 대기</p>
-            <p id="tsne-svg-attract-reason" class="mt-1.5 text-xs leading-5 text-slate-600">P가 더 크면 거리 d를 줄여 Q를 키워야 ln(P/Q) 벌점이 줄어듭니다.</p>
+            <p id="tsne-svg-attract-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-blue-900">p·log₂(p/q) 계산 대기</p>
+            <p id="tsne-svg-attract-reason" class="mt-1.5 text-xs leading-5 text-slate-600">P가 더 크면 거리 d를 줄여 Q를 키워야 log₂(P/Q) 벌점이 줄어듭니다.</p>
           </article>
           <article class="stat-tile border-rose-100 bg-rose-50">
-            <p class="text-xs font-black text-rose-800">↗ 떨어질 때 (척력 예시) · 다른 무리 A1–B1</p>
+            <p id="tsne-svg-repel-title" class="text-xs font-black text-rose-800">↗ 떨어질 때 (멀어지도록 작용) · 다른 무리 A1–B1</p>
             <p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-cross-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-cross-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-cross-gap-value" class="font-black text-rose-700">—</span></p>
-            <p id="tsne-svg-repel-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-rose-900">(p−q) 기울기 부호 대기</p>
-            <p id="tsne-svg-repel-reason" class="mt-1.5 text-xs leading-5 text-slate-600">Q 합은 1로 고정돼 있어, 남남이 Q를 차지하면 진짜 이웃의 Q가 줄어듭니다. 밀어내야 전체 KL이 내려갑니다.</p>
+            <p id="tsne-svg-repel-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-rose-900">(p−q) 방향 부호 대기</p>
+            <p id="tsne-svg-repel-reason" class="mt-1.5 text-xs leading-5 text-slate-600">Q 합은 1로 고정돼 있어, 남남이 Q를 차지하면 진짜 이웃의 Q가 줄어듭니다. 거리를 늘려야 전체 KL이 내려갑니다.</p>
           </article>
           <div class="stat-tile">
             <p class="text-xs font-bold text-slate-500">모든 쌍의 전체 KL 벌점</p>
@@ -661,7 +696,7 @@
           <button type="button" class="primary-btn" data-tsne-svg-action="auto">▶ 자동 재생</button>
           <button type="button" class="secondary-btn" data-tsne-svg-action="reset">↺ 처음부터</button>
         </div>
-        <p class="mt-3 text-xs leading-5 text-slate-500">읽는 순서: P가 큰 이웃을 지도에서 놓치면 <strong>인력</strong>, P가 작은데 지도에서 너무 붙여 놓으면 <strong>척력</strong>이 생깁니다. 이 두 힘은 $KL(P\parallel Q)$가 작아지는 방향, 즉 경사하강 방향을 눈에 보이게 표현한 것입니다.</p>
+        <p id="tsne-svg-reading-note" class="mt-3 text-xs leading-5 text-slate-500">읽는 순서: $p_{ij} > q_{ij}$면 <strong>가까워지도록</strong>, $p_{ij} < q_{ij}$면 <strong>멀어지도록</strong> 작용합니다. 이는 $D_{KL}(P\parallel Q)$가 작아지는 경사하강 방향입니다.</p>
       </section>
       <div class="grid gap-x-6 gap-y-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,.55fr)]">
         <div class="soft-card rounded-2xl p-4 sm:p-5">
@@ -679,18 +714,18 @@
             <div class="mt-5 grid grid-cols-2 gap-3"><button id="tsne-toggle" class="primary-btn" type="button">▶ 시작하기</button><button id="tsne-reset" class="secondary-btn" type="button">↺ 리셋</button></div>
           </div>
           <div class="soft-card rounded-2xl p-5">
-            <h3 class="font-black text-[#12355b]">지금 작동하는 두 힘</h3>
-            <div class="mt-4 space-y-3 text-sm leading-6"><div class="rounded-xl bg-blue-50 p-4"><p class="font-black text-blue-800">↘ 인력 · 가까운 친구끼리</p><p class="mt-1 text-slate-600">고차원에서 가까웠던 같은 색 점은 서로 당깁니다.</p></div><div class="rounded-xl bg-rose-50 p-4"><p class="font-black text-rose-800">↗ 척력 · 먼 점은 떨어지게</p><p class="mt-1 text-slate-600">다른 색 점과 너무 가까운 점은 서로 밀어냅니다.</p></div></div>
+            <h3 id="tsne-forces-heading" class="font-black text-[#12355b]">지금 작동하는 두 방향</h3>
+            <div class="mt-4 space-y-3 text-sm leading-6"><div class="rounded-xl bg-blue-50 p-4"><p id="tsne-force-attract-title" class="font-black text-blue-800">↘ p &gt; q · 가까워지도록 작용</p><p id="tsne-force-attract-desc" class="mt-1 text-slate-600">고차원에서 가까웠던 같은 색 점은 거리를 줄여 q를 키웁니다.</p></div><div class="rounded-xl bg-rose-50 p-4"><p id="tsne-force-repel-title" class="font-black text-rose-800">↗ p &lt; q · 멀어지도록 작용</p><p id="tsne-force-repel-desc" class="mt-1 text-slate-600">다른 색 점과 너무 가까운 점은 거리를 늘려 q를 줄입니다.</p></div></div>
           </div>
         </aside>
       </div>
       <section id="pair-inspector" class="soft-card mt-6 rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between"><div><p class="text-xs font-black tracking-wide text-indigo-700">점 한 쌍의 움직임을 확대해서 보기</p><h3 class="mt-1 text-lg font-black text-[#12355b]">$p_{ij}-q_{ij}$가 인력과 척력의 방향을 정합니다</h3></div><p class="text-xs leading-5 text-slate-500">P는 고차원 원본이라 고정 · Q는 점이 움직일 때마다 다시 계산</p></div>
+        <div class="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between"><div><p class="text-xs font-black tracking-wide text-indigo-700">점 한 쌍의 움직임을 확대해서 보기</p><h3 id="pair-inspector-heading" class="mt-1 text-lg font-black text-[#12355b]">pᵢⱼ − qᵢⱼ가 가까워질지 멀어질지를 정합니다</h3></div><p class="text-xs leading-5 text-slate-500">P는 고차원 원본이라 고정 · Q는 점이 움직일 때마다 다시 계산</p></div>
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
-          <article class="rounded-xl border border-blue-100 bg-blue-50 p-4"><p class="text-sm font-black text-blue-800">↘ 같은 색인데 가장 멀리 떨어진 쌍</p><p class="mt-1 text-xs leading-5 text-blue-700">원본에서는 가까운 이웃이므로 대체로 $p_{ij}>q_{ij}$가 되어 서로 당깁니다.</p><p id="same-pair-values" class="mt-3 font-mono text-sm font-bold leading-6 text-slate-700">거리 — · p — · q — · p−q —</p><p id="same-pair-verdict" class="mt-2 text-sm font-black text-blue-900">리셋 뒤 값을 계산합니다.</p></article>
-          <article class="rounded-xl border border-rose-100 bg-rose-50 p-4"><p class="text-sm font-black text-rose-800">↗ 다른 색인데 가장 가까이 붙은 쌍</p><p class="mt-1 text-xs leading-5 text-rose-700">원본에서는 먼 관계이므로 대체로 $p_{ij}<q_{ij}$가 되어 서로 밀어냅니다.</p><p id="cross-pair-values" class="mt-3 font-mono text-sm font-bold leading-6 text-slate-700">거리 — · p — · q — · p−q —</p><p id="cross-pair-verdict" class="mt-2 text-sm font-black text-rose-900">리셋 뒤 값을 계산합니다.</p></article>
+          <article class="rounded-xl border border-blue-100 bg-blue-50 p-4"><p class="text-sm font-black text-blue-800">↘ 같은 색인데 가장 멀리 떨어진 쌍</p><p id="pair-same-desc" class="mt-1 text-xs leading-5 text-blue-700">원본에서는 가까운 이웃이므로 대체로 pᵢⱼ &gt; qᵢⱼ가 되어 서로 가까워지도록 작용합니다.</p><p id="same-pair-values" class="mt-3 font-mono text-sm font-bold leading-6 text-slate-700">거리 — · p — · q — · p−q —</p><p id="same-pair-verdict" class="mt-2 text-sm font-black text-blue-900">리셋 뒤 값을 계산합니다.</p></article>
+          <article class="rounded-xl border border-rose-100 bg-rose-50 p-4"><p class="text-sm font-black text-rose-800">↗ 다른 색인데 가장 가까이 붙은 쌍</p><p id="pair-cross-desc" class="mt-1 text-xs leading-5 text-rose-700">원본에서는 먼 관계이므로 대체로 pᵢⱼ &lt; qᵢⱼ가 되어 서로 멀어지도록 작용합니다.</p><p id="cross-pair-values" class="mt-3 font-mono text-sm font-bold leading-6 text-slate-700">거리 — · p — · q — · p−q —</p><p id="cross-pair-verdict" class="mt-2 text-sm font-black text-rose-900">리셋 뒤 값을 계산합니다.</p></article>
         </div>
-        <div class="mt-5 rounded-xl bg-slate-900 p-4 text-sm leading-7 text-slate-100"><p class="font-black text-emerald-300">KL 발산의 채점식</p><p class="mt-1">$KL(P\parallel Q)=\sum_{i\ne j}p_{ij}\log\left(\dfrac{p_{ij}}{q_{ij}}\right)$</p><p class="mt-2 text-slate-300">모든 점 쌍의 ‘원본 확률과 현재 지도 확률의 어긋남’을 더합니다. 특히 원본에서 중요한 이웃($p_{ij}$가 큼)을 지도에서 놓치면 큰 벌점을 받습니다. 점이 한 걸음 움직일 때마다 Q와 KL을 다시 계산합니다.</p></div>
+        <div class="mt-5 rounded-xl bg-slate-900 p-4 text-sm leading-7 text-slate-100"><p class="font-black text-emerald-300">KL 발산의 채점식</p><p id="kl-box-formula" class="mt-1 font-mono text-sm text-amber-200">D_KL(P ‖ Q) = Σ pᵢⱼ · log₂(pᵢⱼ / qᵢⱼ)</p><p class="mt-2 text-slate-300">모든 점 쌍의 ‘원본 확률과 현재 지도 확률의 어긋남’을 더합니다. 특히 원본에서 중요한 이웃(pᵢⱼ가 큼)을 지도에서 놓치면 큰 벌점을 받습니다. 점이 한 걸음 움직일 때마다 Q와 KL을 다시 계산합니다.</p></div>
         <div class="mt-4 grid gap-3 md:grid-cols-4"><p class="rounded-xl bg-slate-50 p-3 text-sm"><strong>① 임시 배치</strong><br><span class="text-slate-600">색과 위치가 뒤섞인 출발</span></p><p class="rounded-xl bg-slate-50 p-3 text-sm"><strong>② P·Q 비교</strong><br><span class="text-slate-600">모든 쌍의 관계 차이 계산</span></p><p class="rounded-xl bg-slate-50 p-3 text-sm"><strong>③ 한 걸음 이동</strong><br><span class="text-slate-600">기울기의 반대 방향으로 이동</span></p><p class="rounded-xl bg-slate-50 p-3 text-sm"><strong>④ 반복</strong><br><span class="text-slate-600">KL이 낮은 자리에서 안정</span></p></div>
       </section>
       <div id="lesson-4-next" class="bridge-card mt-6 rounded-2xl p-5"><p class="text-xs font-black text-blue-700">탐구의 결론</p><p class="mt-1 font-bold leading-7 text-[#12355b]">차원 축소는 단순히 변수를 버리는 일이 아닙니다. 무엇을 ‘정보’라고 정할지 선택하고, 그 정보를 가장 잘 남기는 새 지도를 만드는 과정입니다.</p></div>
@@ -850,14 +885,15 @@
       return normalizePairMatrix(raw);
     }
 
-    function calculateKLDivergence(P, Q) {
+    function calculateKLDivergence(P, Q, useLog2 = false) {
       let kl = 0;
       const epsilon = 1e-12;
+      const logFn = useLog2 ? Math.log2 : Math.log;
       for (let i = 0; i < P.length; i += 1) {
         for (let j = 0; j < P[i].length; j += 1) {
           const p = finite(P[i][j]);
           if (p <= 0) continue;
-          kl += p * Math.log(p / Math.max(epsilon, finite(Q[i]?.[j])));
+          kl += p * logFn(p / Math.max(epsilon, finite(Q[i]?.[j])));
         }
       }
       return Math.max(0, finite(kl));
@@ -897,12 +933,12 @@
       eigenvalue: { lesson: 2, title: '고유값', definition: '공분산행렬이 특정 방향에 배정한 분산, 즉 정보의 양입니다.', analogy: '여러 길 가운데 차가 가장 많이 다니는 길의 교통량과 같습니다.', reading: '큰 고유값에 대응하는 빨간 축이 더 많은 퍼짐을 설명합니다.', formula: '$\\det(\\Sigma-\\lambda I)=0$을 풀어 $\\lambda_1,\\lambda_2$를 구합니다.', misconception: '고유값은 축의 방향이 아닙니다. 방향은 고유벡터이고, 고유값은 그 방향에 담긴 퍼짐의 양입니다.', bridge: '고유값의 비율이 차원을 줄였을 때 남는 정보 보존율이 됩니다.' },
       eigenvector: { lesson: 2, title: '고유벡터', definition: '행렬을 적용해도 방향이 바뀌지 않고 길이만 고유값만큼 변하는 특별한 방향입니다.', analogy: '반죽을 밀대로 밀어도 계속 같은 방향을 가리키는 반죽의 결 방향입니다.', reading: '캔버스의 빨간·파란 화살표 방향이 두 고유벡터입니다.', formula: '$\\Sigma v=\\lambda v$, 즉 행렬을 적용한 뒤에도 $v$와 같은 직선 위에 남습니다.', misconception: '고유벡터의 좌표값 자체보다 방향이 중요합니다. $v$와 $-v$는 같은 축을 나타냅니다.', bridge: '점들을 큰 고유값의 고유벡터 위로 투영하면 주성분 좌표가 됩니다.' },
       projection: { lesson: 2, title: '투영', definition: '점을 어떤 축에 수직으로 비추어 그 축 위의 위치 하나로 바꾸는 과정입니다.', analogy: '입체 물체에 빛을 비춰 벽에 그림자를 만드는 것과 같습니다.', reading: '2차원 점 (x,y)을 빨간 축 위의 숫자 하나로 바꾸면 1차원 데이터가 됩니다.', formula: '단위벡터 $v$ 위의 새 좌표는 $z=(x-\\bar{x})v_x+(y-\\bar{y})v_y$입니다.', misconception: '투영은 점을 무작정 삭제하는 과정이 아닙니다. 선택한 축을 따라 각 점의 위치 정보를 다시 기록합니다.', bridge: 'PCA는 전체 퍼짐을 보존하지만 복잡하게 굽은 이웃 관계는 놓칠 수 있습니다.' },
-      'p-score': { lesson: 3, title: '고차원 닮음 점수 P', definition: '원본 고차원 공간에서 두 점이 가까운 이웃인지 나타내는 기준 점수입니다.', analogy: '전학 오기 전 학교에서 실제로 친했던 정도를 적은 원본 친구 관계표입니다.', reading: '거리가 조금만 커져도 빨간 곡선이 빠르게 0으로 내려가므로 가까운 이웃에 집중합니다.', formula: '$p_{ij}\\propto e^{-d_{ij}^2}$이며 모든 점 쌍의 값을 합이 1이 되도록 정규화합니다.', misconception: 'P는 점의 색깔 이름이 아닙니다. 원본 공간에서 두 점이 이웃일 상대적 가능성입니다.', bridge: 't-SNE는 이 원본 관계 P를 새 2차원 지도의 Q와 비교합니다.' },
-      'q-score': { lesson: 3, title: '저차원 닮음 점수 Q', definition: '현재 2차원 지도에서 두 점이 얼마나 가까워 보이는지 나타내는 점수입니다.', analogy: '새 교실 자리표만 보고 두 학생이 친해 보이는 정도를 추측한 값입니다.', reading: '초록 곡선은 멀어져도 천천히 감소해 서로 다른 무리가 넓게 떨어질 수 있습니다.', formula: '$q_{ij}\\propto\\dfrac{1}{1+d_{ij}^2}$이며 현재 위치가 변할 때마다 다시 계산합니다.', misconception: 'Q는 처음부터 정답이 아닙니다. 무작위 배치에서 출발해 P를 닮도록 계속 고쳐지는 값입니다.', bridge: 'P와 Q의 차이가 점을 당기거나 밀어내는 힘의 방향을 정합니다.' },
-      'heavy-tail': { lesson: 3, title: 't분포의 두꺼운 꼬리', definition: '거리가 커져도 닮음 점수가 정규분포보다 천천히 0으로 줄어드는 성질입니다.', analogy: '멀리 이사 간 친구의 영향도 갑자기 0이 되지 않고 조금 남는 긴 여운과 같습니다.', reading: '오른쪽으로 갈수록 초록 Q가 빨간 P보다 위에 남는 부분이 두꺼운 꼬리입니다.', formula: '$e^{-d^2}$보다 $\\dfrac{1}{1+d^2}$가 큰 거리에서 훨씬 천천히 0으로 갑니다.', misconception: '꼬리가 두껍다는 말은 점의 개수가 많다는 뜻이 아니라, 먼 거리에도 함수값이 비교적 크게 남는다는 뜻입니다.', bridge: '이 차이가 다른 무리를 멀리 밀어낼 척력을 만들어 혼잡 문제를 줄입니다.' },
-      kl: { lesson: 4, title: 'KL 발산', definition: '원본 이웃 확률 P와 현재 지도 확률 Q의 차이를 모든 점 쌍에 대해 합한 벌점입니다.', analogy: '원본 친구 관계표와 새 자리표를 한 쌍씩 비교해 틀린 만큼 더하는 채점표입니다.', reading: 'KL이 내려갈수록 2차원 위치가 고차원 이웃 관계를 더 잘 재현하고 있다는 뜻입니다.', formula: '$KL(P\\parallel Q)=\\sum_{i\\ne j}p_{ij}\\log\\dfrac{p_{ij}}{q_{ij}}$', misconception: 'KL 발산은 일반적인 거리처럼 대칭이 아닙니다. 특히 원본의 중요한 이웃을 새 지도에서 놓치는 오류를 크게 벌줍니다.', bridge: '경사하강법은 이 벌점이 가장 빠르게 줄어드는 위치 변화를 찾습니다.' },
-      gradient: { lesson: 4, title: '경사하강법', definition: '오차 함수가 가장 가파르게 내려가는 반대 방향으로 값을 조금씩 바꾸는 방법입니다.', analogy: '안개 낀 산에서 발밑의 내리막을 느끼며 한 걸음씩 골짜기로 내려가는 과정입니다.', reading: 'Epoch가 한 번 늘 때마다 모든 점이 계산된 기울기만큼 조금 움직입니다.', formula: '$y^{(new)}=y^{(old)}-\\eta\\nabla KL$에서 $\\eta$가 학습률입니다.', misconception: '보폭을 크게 하면 언제나 빨라지는 것이 아닙니다. 너무 크면 낮은 지점을 지나쳐 오히려 흔들릴 수 있습니다.', bridge: '학습률은 한 걸음의 크기이며 너무 크면 지나치고 너무 작으면 오래 걸립니다.' },
-      'attraction-repulsion': { lesson: 4, title: '인력과 척력', definition: 'P가 Q보다 크면 가까워지는 인력, Q가 P보다 크면 멀어지는 척력이 생깁니다.', analogy: '원래 친한 친구는 자리를 당기고, 친하지 않은데 붙어 앉은 학생은 자리를 벌리는 것과 같습니다.', reading: '같은 색인데 멀면 당기고 다른 색인데 가까우면 밀어내며 두 군집이 나타납니다.', formula: '한 점 쌍의 힘 방향은 $(p_{ij}-q_{ij})(y_i-y_j)$의 부호로 읽을 수 있습니다.', misconception: '색 자체가 점을 움직이는 것은 아닙니다. 이 수업에서 색은 고차원 이웃 관계를 눈에 보이게 표시한 표지입니다.', bridge: '두 힘이 균형을 이루면 KL 발산이 낮은 2차원 지도가 완성됩니다.' }
+      'p-score': { lesson: 3, title: '고차원 유사도 점수 w(D)와 확률 P', definition: '고차원 거리를 먼저 유사도 점수 w(D)=e^{-D^2}로 바꾼 뒤, 전체 합이 1이 되도록 정규화해 만든 기준 이웃 확률 P입니다.', analogy: '전학 오기 전 학교에서 실제로 친했던 정도를 점수로 매기고 전체 비율로 맞춘 친구 관계표입니다.', reading: '거리가 조금만 커져도 빨간 곡선이 빠르게 0으로 내려가므로 정말 가까운 이웃에 집중합니다.', formula: '$w(D)=e^{-D^2}$를 구한 뒤 전체 점수의 합으로 나누어 $p_{ij}$를 얻습니다.', misconception: 'w(D)는 정규화 전 점수이고, P는 전체 합이 1이 되도록 나눈 확률입니다. 두 개념을 구분해 읽어야 합니다.', bridge: 't-SNE는 이 원본 확률 P를 새 2차원 지도의 확률 Q와 비교합니다.' },
+      'q-score': { lesson: 3, title: '저차원 유사도 점수 w(d)와 확률 Q', definition: '2차원 지도 위 거리를 t분포 점수 w(d)=1/(1+d^2)로 바꾼 뒤, 정규화해 얻는 현재 지도 이웃 확률 Q입니다.', analogy: '새 교실 자리표에서 계산한 친밀도 점수를 전체 비율로 바꾼 현재 답안표입니다.', reading: '초록 곡선은 멀어져도 천천히 감소해 서로 다른 무리가 넓게 떨어질 수 있습니다.', formula: '$w(d)=\\dfrac{1}{1+d^2}$를 구한 뒤 전체 합으로 나누어 $q_{ij}$를 얻습니다.', misconception: 'Q는 처음부터 정답이 아닙니다. 무작위 배치에서 출발해 P를 닮도록 좌표와 함께 계속 다시 계산됩니다.', bridge: '4차시에서 p_{ij}와 q_{ij}의 차이를 KL 발산으로 측정합니다.' },
+      'heavy-tail': { lesson: 3, title: 't분포의 두꺼운 꼬리', definition: '거리가 커져도 유사도 점수가 정규 분포보다 천천히 0으로 줄어드는 성질입니다.', analogy: '멀리 이사 간 친구의 영향도 갑자기 0이 되지 않고 조금 남는 긴 여운과 같습니다.', reading: '오른쪽으로 갈수록 초록 곡선이 빨간 곡선보다 위에 남는 부분이 두꺼운 꼬리입니다.', formula: '$e^{-D^2}$보다 $\\dfrac{1}{1+d^2}$가 큰 거리에서 훨씬 천천히 0으로 갑니다.', misconception: '꼬리가 두껍다는 말은 점의 개수가 많다는 뜻이 아니라, 먼 거리에도 함수값이 비교적 크게 남는다는 뜻입니다.', bridge: '적당히 떨어진 점들을 멀리 배치한 채로도 원래 확률에 맞출 수 있어 혼잡 문제를 완화합니다.' },
+      kl: { lesson: 4, title: 'KL 발산', definition: '원본 이웃 확률 P와 현재 지도 확률 Q의 차이를 모든 점 쌍에 대해 합한 손실 함수(벌점)입니다.', analogy: '원본 친구 관계표와 새 자리표를 한 쌍씩 비교해 틀린 만큼 더하는 채점표입니다.', reading: 'KL이 내려갈수록 2차원 위치가 고차원 이웃 관계를 더 잘 재현하고 있다는 뜻입니다.', formula: () => state.settings.naturalLog ? '$KL(P\\parallel Q)=\\sum_{i\\ne j}p_{ij}\\ln\\dfrac{p_{ij}}{q_{ij}}$' : '$D_{KL}(P\\parallel Q)=\\sum_{i\\ne j}p_{ij}\\log_2\\dfrac{p_{ij}}{q_{ij}}$', misconception: 'KL 발산은 일반적인 거리처럼 대칭이 아닙니다. 개별 항은 음수일 수 있지만 총합은 항상 0 이상입니다.', bridge: '경사하강법은 이 손실이 가장 빠르게 줄어드는 위치 변화를 찾습니다.' },
+      gradient: { lesson: 4, title: '경사하강법', definition: '손실 함수가 가장 가파르게 증가하는 기울기 방향의 반대 방향으로 좌표를 조금씩 바꾸는 방법입니다.', analogy: '안개 낀 산에서 발밑의 내리막을 느끼며 한 걸음씩 골짜기로 내려가는 과정입니다.', reading: 'Epoch가 한 번 늘 때마다 모든 점이 계산된 기울기 반대 방향으로 조금 움직입니다.', formula: '$\\mathbf{y}_{new}=\\mathbf{y}_{old}-\\eta\\nabla_{\\mathbf{y}}C$에서 $\\eta$가 학습률입니다.', misconception: '보폭을 크게 하면 언제나 빨라지는 것이 아닙니다. 너무 크면 낮은 지점을 지나쳐 손실이 오히려 커질 수 있습니다.', bridge: '학습률은 한 걸음의 크기이며 너무 크면 지나치고 너무 작으면 오래 걸립니다.' },
+      'attraction-repulsion': { lesson: 4, title: () => state.settings.physicsTerms ? '인력과 척력' : '가까워짐과 멀어짐의 작용', definition: () => state.settings.physicsTerms ? 'p가 q보다 크면 가까워지는 인력, q가 p보다 크면 멀어지는 척력이 생깁니다.' : '원래 확률 p가 지도 확률 q보다 크면 서로 가까워지도록, 반대로 p보다 q가 크면 서로 멀어지도록 작용합니다.', analogy: '원래 친한 친구는 자리를 가깝게, 친하지 않은데 붙어 앉은 학생은 자리를 벌리는 것과 같습니다.', reading: '같은 색인데 멀면 가까워지고 다른 색인데 가까우면 멀어지며 두 군집이 나타납니다.', formula: '한 점 쌍의 작용 방향은 $(p_{ij}-q_{ij})(\\mathbf{y}_i-\\mathbf{y}_j)$의 부호로 읽을 수 있습니다.', misconception: '색 자체가 점을 움직이는 것은 아닙니다. 이 수업에서 색은 고차원 이웃 관계를 눈에 보이게 표시한 표지입니다.', bridge: '모든 쌍의 작용이 균형을 이루면 KL 발산이 낮은 2차원 지도가 완성됩니다.' }
     };
 
     let conceptModalTrigger = null;
@@ -913,10 +949,11 @@
       if (!explanation) return;
       const modal = $('#concept-modal');
       conceptModalTrigger = trigger || document.activeElement;
-      $('#concept-modal-title').textContent = explanation.title;
+      const resolveField = (value) => typeof value === 'function' ? value() : value;
+      $('#concept-modal-title').textContent = resolveField(explanation.title);
       Object.entries({ definition: explanation.definition, analogy: explanation.analogy, reading: explanation.reading, formula: explanation.formula, misconception: explanation.misconception, bridge: explanation.bridge }).forEach(([field, value]) => {
         const target = $(`[data-modal-field="${field}"]`, modal);
-        if (target) target.textContent = value;
+        if (target) target.textContent = resolveField(value);
       });
       previousBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
@@ -947,8 +984,22 @@
       keyboardPointIndex: -1,
       chart: null,
       distance: 2,
+      settings: {
+        naturalLog: false,
+        physicsTerms: false,
+        rawPQCompare: false,
+        earlyExaggeration: false,
+      },
       tsne: { points: [], P: [], Q: [], inspectedPairs: null, epoch: 0, kl: 0, running: false, rafId: null, learningRate: 20 }
     };
+
+    const klLog = (ratio) => state.settings.naturalLog ? Math.log(ratio) : Math.log2(ratio);
+    const logSymbol = () => state.settings.naturalLog ? 'ln' : 'log₂';
+    const calcUIKL = (P, Q) => calculateKLDivergence(P, Q, !state.settings.naturalLog);
+    const termAttract = () => state.settings.physicsTerms ? '인력' : '가까워짐';
+    const termRepel = () => state.settings.physicsTerms ? '척력' : '멀어짐';
+    const termAttractAction = () => state.settings.physicsTerms ? '서로 당기는 인력' : '서로 가까워지도록 작용';
+    const termRepelAction = () => state.settings.physicsTerms ? '서로 밀어내는 척력' : '서로 멀어지도록 작용';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const PCA_PROJECTION_POINTS = [-1.8, 0, 1.8].flatMap((center, group) => {
@@ -1111,14 +1162,22 @@
       { group: 1, label: 'B2', high: [350, 275], initial: [.95, -.2], final: [2.25, -.25] },
       { group: 1, label: 'B3', high: [365, 355], initial: [-.15, .9], final: [1.85, .8] },
     ];
-    const tsneNeighbor = { step: 0, timer: null, built: false, P: [], stageLayouts: [], stageQ: [], stageKL: [] };
-    const tsneNeighborCopy = [
-      ['1 / 5 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점(A1–A2–A3, B1–B2–B3)은 가까운 이웃이라 P가 크고, 다른 무리와의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 배치입니다. 가까워 보인다고 실제로 닮았다고 결론 내리면 안 됩니다.'],
-      ['2 / 5 · 무작위 배치와 초기 KL 채점', '오른쪽 2차원 지도에서 현재 거리를 재어 Q를 계산해 보니, 같은 무리 A1–A2는 멀고(q 작음) 다른 무리 A1–B1은 가까이 붙어 있습니다(q 큼).', '원본 정답표 P와 현재 답안 Q의 어긋남을 KL 발산으로 모두 더하면 초기 벌점이 크게 나옵니다.'],
-      ['3 / 5 · 왜 붙고 왜 떨어질까? (KL 식 비교)', 'A1–A2는 p > q라서 양수 벌점 p·ln(p/q)가 크게 남습니다 → 거리를 줄여 q를 키워야 KL이 작아지므로 서로 당깁니다(파란 인력).', '반대로 A1–B1은 p ≈ 0인데 q가 커서 (p−q) < 0입니다 → Q의 총합이 1로 고정돼 있으므로 둘을 밀어내어 q를 줄여야 진짜 이웃에게 몫을 돌려주어 전체 KL이 내려갑니다(빨간 척력).'],
-      ['4 / 5 · 기울기 따라 1차 이동 (KL 감소)', '인력과 척력을 따라 점들이 실제로 한 걸음 움직였습니다. A1–A2는 가까워지며 q가 커졌고, A1–B1은 멀어지며 q가 줄어들었습니다.', '움직인 뒤 다시 Q를 계산해 KL 발산 식에 대입하면 전체 벌점이 큰 폭으로 줄어든 것을 확인할 수 있습니다.'],
-      ['5 / 5 · 군집 완성 (KL 최소화)', '같은 무리는 모이고 다른 무리는 충분히 떨어지면서 두 힘의 크기가 줄어들어 안정되었습니다.', '이제 각 쌍의 q가 원본 p와 비슷해져 전체 KL 발산이 최소 수준으로 낮아졌습니다.'],
-    ];
+    const tsneNeighbor = { step: 0, timer: null, built: false, P: [], stageLayouts: [], stageQ: [] };
+    function getTSNENeighborCopy(step) {
+      const logSym = logSymbol();
+      const attractWord = termAttract();
+      const repelWord = termRepel();
+      const attractMove = state.settings.physicsTerms ? '서로 당깁니다(파란 인력)' : '서로 가까워지도록 작용합니다(파란 화살표)';
+      const repelMove = state.settings.physicsTerms ? '둘을 밀어내어(빨간 척력)' : '서로 멀어지도록 작용해(빨간 화살표)';
+      const copies = [
+        ['1 / 5 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점(A1–A2–A3, B1–B2–B3)은 가까운 이웃이라 P가 크고, 다른 무리와의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 배치입니다. 가까워 보인다고 실제로 닮았다고 결론 내리면 안 됩니다.'],
+        ['2 / 5 · 무작위 배치와 초기 KL 채점', '오른쪽 2차원 지도에서 현재 거리를 재어 Q를 계산해 보니, 같은 무리 A1–A2는 멀고(q 작음) 다른 무리 A1–B1은 가까이 붙어 있습니다(q 큼).', '원본 정답표 P와 현재 답안 Q의 어긋남을 KL 발산으로 모두 더하면 초기 벌점이 크게 나옵니다.'],
+        ['3 / 5 · 왜 붙고 왜 떨어질까? (KL 식 비교)', `A1–A2는 p > q라서 양수 벌점 p·${logSym}(p/q)가 크게 남습니다 → 거리를 줄여 q를 키워야 KL이 작아지므로 ${attractMove}.`, `반대로 A1–B1은 p ≈ 0인데 q가 커서 (p−q) < 0입니다 → Q의 총합이 1로 고정돼 있으므로 ${repelMove} q를 줄여야 진짜 이웃에게 몫을 돌려주어 전체 KL이 내려갑니다.`],
+        ['4 / 5 · 기울기 따라 1차 이동 (KL 감소)', `${attractWord}과 ${repelWord} 작용을 따라 점들이 실제로 한 걸음 움직였습니다. A1–A2는 가까워지며 q가 커졌고, A1–B1은 멀어지며 q가 줄어들었습니다.`, '움직인 뒤 다시 Q를 계산해 KL 발산 식에 대입하면 전체 벌점이 큰 폭으로 줄어든 것을 확인할 수 있습니다.'],
+        ['5 / 5 · 군집 완성 (KL 최소화)', `같은 무리는 모이고 다른 무리는 충분히 떨어지면서 ${attractWord}·${repelWord} 작용이 줄어들어 안정되었습니다.`, '이제 각 쌍의 q가 원본 p와 비슷해져 전체 KL 발산이 최소 수준으로 낮아졌습니다.'],
+      ];
+      return copies[step] || copies[0];
+    }
 
     function tsneNeighborToSVG(point) {
       return { x: 677 + point[0] * 67, y: 270 - point[1] * 67 };
@@ -1237,11 +1296,12 @@
       const b1OutStart = { x: pB1.x + vx * 22, y: pB1.y + vy * 22 };
       const b1OutEnd = { x: clamp(b1OutStart.x + vx * repelLen, 496, 858), y: clamp(b1OutStart.y + vy * repelLen, 132, 412) };
 
+      const repelTag = termRepel();
       const arrows = [
         createSVGForceArrow(a1Start, a1End, '#2563eb', 'tsne-arrow-blue', ''),
         createSVGForceArrow(a2Start, a2End, '#2563eb', 'tsne-arrow-blue', ''),
-        createSVGForceArrow(a1OutStart, a1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
-        createSVGForceArrow(b1OutStart, b1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
+        createSVGForceArrow(a1OutStart, a1OutEnd, '#dc2626', 'tsne-arrow-red', repelTag),
+        createSVGForceArrow(b1OutStart, b1OutEnd, '#dc2626', 'tsne-arrow-red', repelTag),
       ];
       // Add single clear attraction pill on the open upper-right side of A1-A2 midpoint
       const midX = (pA1.x + pA2.x) / 2 + uy * 22;
@@ -1249,9 +1309,9 @@
       const pillGroup = document.createElementNS(SVG_NS, 'g');
       pillGroup.classList.add('tsne-svg-force');
       const pillRect = document.createElementNS(SVG_NS, 'rect');
-      pillRect.setAttribute('x', (midX - 20).toFixed(1));
+      pillRect.setAttribute('x', (midX - 24).toFixed(1));
       pillRect.setAttribute('y', (midY - 9).toFixed(1));
-      pillRect.setAttribute('width', '40');
+      pillRect.setAttribute('width', '48');
       pillRect.setAttribute('height', '16');
       pillRect.setAttribute('rx', '8');
       pillRect.setAttribute('fill', '#ffffff');
@@ -1265,7 +1325,7 @@
       pillText.setAttribute('font-size', '10');
       pillText.setAttribute('font-weight', '900');
       pillText.setAttribute('fill', '#2563eb');
-      pillText.textContent = '인력';
+      pillText.textContent = termAttract();
       pillGroup.append(pillRect, pillText);
       arrows.push(pillGroup);
       forceGroup.append(...arrows);
@@ -1298,20 +1358,20 @@
       tsneNeighbor.stageQ = tsneNeighbor.stageLayouts.map((coords) =>
         buildLowDimensionalQ(coords.map(([x, y]) => ({ x, y })))
       );
-      tsneNeighbor.stageKL = tsneNeighbor.stageQ.map((Q) =>
-        calculateKLDivergence(tsneNeighbor.P, Q)
-      );
       tsneNeighbor.built = true;
     }
 
     function updateTSNENeighborMath(stageIndex) {
       const Q = tsneNeighbor.stageQ[stageIndex];
-      const kl = tsneNeighbor.stageKL[stageIndex];
-      const initialKL = tsneNeighbor.stageKL[0];
+      const kl = calcUIKL(tsneNeighbor.P, Q);
+      const initialKL = calcUIKL(tsneNeighbor.P, tsneNeighbor.stageQ[0]);
+      const logSym = logSymbol();
+      const attractWord = termAttract();
+      const repelWord = termRepel();
       const p = tsneNeighbor.P[0][1];
       const q = Q[0][1];
       const gap = p - q;
-      const klTerm = p * Math.log(p / q);
+      const klTerm = p * klLog(p / q);
       const crossP = tsneNeighbor.P[0][3];
       const crossQ = Q[0][3];
       const crossGap = crossP - crossQ;
@@ -1322,8 +1382,8 @@
       $('#tsne-svg-cross-q-value').textContent = crossQ.toFixed(5);
       $('#tsne-svg-cross-gap-value').textContent = `${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)}`;
       $('#tsne-svg-kl-value').textContent = kl.toFixed(4);
-      $('#tsne-svg-attract-formula').textContent = `p·ln(p/q) = ${p.toFixed(4)} × ln(${p.toFixed(4)}/${q.toFixed(4)}) = +${klTerm.toFixed(4)}`;
-      $('#tsne-svg-repel-formula').textContent = `p − q = ${crossP.toFixed(5)} − ${crossQ.toFixed(5)} = ${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)} (< 0 → 척력)`;
+      $('#tsne-svg-attract-formula').textContent = `p·${logSym}(p/q) = ${p.toFixed(4)} × ${logSym}(${p.toFixed(4)}/${q.toFixed(4)}) = +${klTerm.toFixed(4)}`;
+      $('#tsne-svg-repel-formula').textContent = `p − q = ${crossP.toFixed(5)} − ${crossQ.toFixed(5)} = ${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)} (< 0 → ${repelWord})`;
 
       if (tsneNeighbor.step === 0) {
         $('#tsne-svg-kl-formula-live').textContent = `준비: 원본 정답표 P 고정 (A1–A2는 p=${p.toFixed(4)}로 큼, A1–B1은 p=${crossP.toFixed(5)}로 거의 0)`;
@@ -1331,21 +1391,21 @@
         $('#tsne-svg-attract-reason').textContent = '원본에서 가까운 이웃입니다. 새 지도에서도 Q가 커지도록 가까이 붙어야 합니다.';
         $('#tsne-svg-repel-reason').textContent = '원본에서 먼 다른 무리입니다. 새 지도에서 Q가 커지지 않도록 떨어져 있어야 합니다.';
       } else if (tsneNeighbor.step === 1) {
-        $('#tsne-svg-kl-formula-live').textContent = `초기 채점: KL(P‖Q) = Σ p·ln(p/q) = ${kl.toFixed(4)}  (A1–B1은 붙고 A1–A2는 떨어져 벌점이 큼)`;
+        $('#tsne-svg-kl-formula-live').textContent = `초기 채점: ${state.settings.naturalLog ? 'KL' : 'D_KL'}(P‖Q) = Σ p·${logSym}(p/q) = ${kl.toFixed(4)}  (A1–B1은 붙고 A1–A2는 떨어져 벌점이 큼)`;
         $('#tsne-svg-kl-change').textContent = `기준값 ${initialKL.toFixed(4)} (이동 전)`;
         $('#tsne-svg-attract-reason').textContent = `A1–A2가 멀리 떨어져 Q가 P보다 훨씬 작습니다. 큰 양수 벌점(+${klTerm.toFixed(4)})이 발생했습니다.`;
         $('#tsne-svg-repel-reason').textContent = `A1–B1이 가까이 붙어 Q(${crossQ.toFixed(4)})를 크게 차지해, 진짜 이웃이 받을 Q 몫을 빼앗고 있습니다.`;
       } else if (tsneNeighbor.step === 2) {
-        $('#tsne-svg-kl-formula-live').textContent = `힘 결정: A1–A2는 p·ln(p/q)=+${klTerm.toFixed(4)} → 거리↓·Q↑로 인력(↘↙)  |  A1–B1은 p−q=${crossGap.toFixed(4)} < 0 → 거리↑·Q↓로 척력(↙↗)`;
+        $('#tsne-svg-kl-formula-live').textContent = `방향 결정: A1–A2는 p·${logSym}(p/q)=+${klTerm.toFixed(4)} → ${attractWord}(↘↙)  |  A1–B1은 p−q=${crossGap.toFixed(4)} < 0 → ${repelWord}(↙↗)`;
         $('#tsne-svg-kl-change').textContent = `현재 ${kl.toFixed(4)} · 이동 준비`;
-        $('#tsne-svg-attract-reason').textContent = 'P > Q이므로 두 점이 가까워져 Q가 커질수록 ln(P/Q)가 0에 가까워져 KL 벌점이 줄어듭니다.';
-        $('#tsne-svg-repel-reason').textContent = 'P < Q라 기울기 부호 (p−q)가 음수입니다. 둘이 떨어져 Q를 줄여야 아낀 몫이 이웃에게 돌아가 전체 KL이 감소합니다.';
+        $('#tsne-svg-attract-reason').textContent = `P > Q이므로 두 점이 가까워져 Q가 커질수록 ${logSym}(P/Q)가 0에 가까워져 KL 벌점이 줄어듭니다.`;
+        $('#tsne-svg-repel-reason').textContent = 'P < Q이므로 둘이 멀어져 Q를 줄여야 아낀 몫이 이웃에게 돌아가 전체 KL이 감소합니다.';
       } else if (tsneNeighbor.step === 3) {
         const dropPct = ((initialKL - kl) / initialKL) * 100;
         $('#tsne-svg-kl-formula-live').textContent = `1차 이동 후 재계산: A1–A2 q=${q.toFixed(4)}↑ (항 +${klTerm.toFixed(4)}↓), A1–B1 q=${crossQ.toFixed(4)}↓  ⇒  KL: ${initialKL.toFixed(4)} → ${kl.toFixed(4)}`;
         $('#tsne-svg-kl-change').textContent = `${initialKL.toFixed(4)} → ${kl.toFixed(4)} (−${dropPct.toFixed(1)}%)`;
         $('#tsne-svg-attract-reason').textContent = `A1–A2가 가까워지며 Q가 약 2배(${q.toFixed(4)}) 커졌고 KL 기여 벌점이 절반 가까이 줄었습니다.`;
-        $('#tsne-svg-repel-reason').textContent = `A1–B1이 멀어지며 Q가 절반 이하(${crossQ.toFixed(4)})로 줄어, 남은 척력도 약해졌습니다.`;
+        $('#tsne-svg-repel-reason').textContent = `A1–B1이 멀어지며 Q가 절반 이하(${crossQ.toFixed(4)})로 줄어, 남은 ${repelWord} 작용도 약해졌습니다.`;
       } else {
         const dropPct = ((initialKL - kl) / initialKL) * 100;
         $('#tsne-svg-kl-formula-live').textContent = `수렴 완료: A1–A2 q=${q.toFixed(4)} (항 +${klTerm.toFixed(4)}), A1–B1 q=${crossQ.toFixed(4)}  ⇒  KL: ${initialKL.toFixed(4)} → ${kl.toFixed(4)} (−${dropPct.toFixed(1)}%)`;
@@ -1375,7 +1435,7 @@
       buildTSNENeighborMarks();
       if (!keepAuto) stopTSNENeighborAuto();
       tsneNeighbor.step = clamp(Number(step), 0, 4);
-      const [label, narration, verdict] = tsneNeighborCopy[tsneNeighbor.step];
+      const [label, narration, verdict] = getTSNENeighborCopy(tsneNeighbor.step);
       const badge = $('#tsne-neighbor-step');
       badge.textContent = label; badge.dataset.step = String(tsneNeighbor.step);
       $('#tsne-svg-narration').textContent = narration;
@@ -1385,17 +1445,19 @@
       const stageIndex = tsneNeighbor.step <= 2 ? 0 : tsneNeighbor.step === 3 ? 1 : 2;
       const currentCoords = tsneNeighbor.stageLayouts[stageIndex];
       const showForces = tsneNeighbor.step === 2 || tsneNeighbor.step === 3;
+      const initialKL = calcUIKL(tsneNeighbor.P, tsneNeighbor.stageQ[0]);
+      const finalKL = calcUIKL(tsneNeighbor.P, tsneNeighbor.stageQ[2]);
       $('#tsne-low-subtitle').textContent =
         tsneNeighbor.step <= 1
           ? '처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음'
           : tsneNeighbor.step === 2
-            ? 'P와 Q를 비교해 인력(파랑)·척력(빨강) 방향 결정'
+            ? `P와 Q를 비교해 ${termAttract()}(파랑)·${termRepel()}(빨강) 방향 결정`
             : tsneNeighbor.step === 3
               ? '기울기 방향으로 한 걸음 이동하며 KL 벌점 감소 중'
               : '같은 무리는 모이고 다른 무리는 떨어져 KL 최소화 완료';
       $('#tsne-low-footer').textContent =
         tsneNeighbor.step === 4
-          ? `KL 발산 ${tsneNeighbor.stageKL[0].toFixed(4)} → ${tsneNeighbor.stageKL[2].toFixed(4)}로 감소 완료`
+          ? `KL 발산 ${initialKL.toFixed(4)} → ${finalKL.toFixed(4)}로 감소 완료`
           : 'Q는 점이 움직일 때마다 다시 계산';
       $$('.tsne-svg-point', $('#tsne-low-points')).forEach((mark, index) => {
         mark.classList.toggle('tsne-svg-muted', !lowVisible);
@@ -1780,22 +1842,34 @@
       state.chart = new Chart($('#distance-chart'), {
         type: 'line',
         data: { datasets: [
-          { label: '정규분포 P', data: series.normal, parsing: false, borderColor: '#e55353', backgroundColor: 'rgba(229,83,83,.08)', borderWidth: 3, pointRadius: 0, tension: .2, fill: true },
-          { label: 't분포 Q', data: series.student, parsing: false, borderColor: '#159a72', borderWidth: 4, pointRadius: 0, tension: .2 },
-          { type: 'scatter', label: '현재 P', data: [], parsing: false, pointRadius: 7, pointHoverRadius: 7, pointBackgroundColor: '#e55353', pointBorderColor: '#fff', pointBorderWidth: 3 },
-          { type: 'scatter', label: '현재 Q', data: [], parsing: false, pointRadius: 7, pointHoverRadius: 7, pointBackgroundColor: '#159a72', pointBorderColor: '#fff', pointBorderWidth: 3 }
+          { label: '고차원 점수 w(D)', data: series.normal, parsing: false, borderColor: '#e55353', backgroundColor: 'rgba(229,83,83,.08)', borderWidth: 3, pointRadius: 0, tension: .2, fill: true },
+          { label: '저차원 점수 w(d)', data: series.student, parsing: false, borderColor: '#159a72', borderWidth: 4, pointRadius: 0, tension: .2 },
+          { type: 'scatter', label: '현재 w(D)', data: [], parsing: false, pointRadius: 7, pointHoverRadius: 7, pointBackgroundColor: '#e55353', pointBorderColor: '#fff', pointBorderWidth: 3 },
+          { type: 'scatter', label: '현재 w(d)', data: [], parsing: false, pointRadius: 7, pointHoverRadius: 7, pointBackgroundColor: '#159a72', pointBorderColor: '#fff', pointBorderWidth: 3 }
         ]},
         options: {
           responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
           interaction: { mode: 'nearest', intersect: false },
           scales: {
             x: { type: 'linear', min: 0, max: 5, title: { display: true, text: '두 점 사이의 거리 d', color: '#526d82', font: { weight: 'bold' } }, grid: { color: '#edf2f7' } },
-            y: { min: 0, max: 1.05, title: { display: true, text: '닮음 확률(비례값)', color: '#526d82', font: { weight: 'bold' } }, grid: { color: '#edf2f7' } }
+            y: { min: 0, max: 1.05, title: { display: true, text: '유사도 점수 w(d)', color: '#526d82', font: { weight: 'bold' } }, grid: { color: '#edf2f7' } }
           },
           plugins: { legend: { display: false }, tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${item.parsed.y.toFixed(6)}` } } }
         }
       });
+      syncDistanceChartLabels();
       updateDistanceLesson(state.distance);
+    }
+
+    function syncDistanceChartLabels() {
+      if (!state.chart) return;
+      const rawMode = state.settings.rawPQCompare;
+      state.chart.data.datasets[0].label = rawMode ? '정규분포 P' : '고차원 점수 w(D)';
+      state.chart.data.datasets[1].label = rawMode ? 't분포 Q' : '저차원 점수 w(d)';
+      state.chart.data.datasets[2].label = rawMode ? '현재 P' : '현재 w(D)';
+      state.chart.data.datasets[3].label = rawMode ? '현재 Q' : '현재 w(d)';
+      state.chart.options.scales.y.title.text = rawMode ? '닮음 확률(비례값)' : '유사도 점수 w(d)';
+      state.chart.update('none');
     }
 
     function updateDistanceLesson(distance) {
@@ -1807,14 +1881,14 @@
       $('#similarity-gap').textContent = `${values.gap >= 0 ? '+' : ''}${values.gap.toFixed(6)}`;
       $('#gap-bar').style.width = `${Math.min(100, Math.abs(values.gap) * 100).toFixed(1)}%`;
       $('#force-verdict').textContent = values.force === 'balanced'
-        ? 'P와 Q가 같음 → 이 거리 하나만 보면 당기거나 밀 이유가 없습니다.'
+        ? 'P와 Q가 같음 → 이 거리 하나만 보면 움직일 이유가 없습니다.'
         : values.force === 'attract'
-          ? 'P가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 멀리 표현된 것이므로 인력 쪽으로 고칩니다.'
-          : 'Q가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 가까이 표현된 것이므로 척력 쪽으로 고칩니다.';
+          ? `P가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 멀리 표현된 것이므로 ${termAttractAction()} 쪽으로 고칩니다.`
+          : `Q가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 가까이 표현된 것이므로 ${termRepelAction()} 쪽으로 고칩니다.`;
       const ratio = values.p > 1e-12 ? values.q / values.p : Infinity;
       $('#tail-comparison').textContent = Number.isFinite(ratio) && ratio < 10000
-        ? `같은 거리에서 t분포 값이 정규분포보다 약 ${ratio.toFixed(1)}배 큽니다.`
-        : '거리가 커지면 정규분포 값은 거의 0이지만, t분포의 두꺼운 꼬리는 여전히 남습니다.';
+        ? `같은 거리에서 t분포 점수가 정규 분포 점수보다 약 ${ratio.toFixed(1)}배 큽니다.`
+        : '거리가 커지면 정규 분포 점수는 거의 0이지만, t분포의 두꺼운 꼬리는 여전히 남습니다.';
       const slider = $('#distance-slider');
       slider.style.setProperty('--range-progress', `${(state.distance / 5) * 100}%`);
       if (state.chart) {
@@ -1842,7 +1916,7 @@
       });
       state.tsne.P = buildHighDimensionalP(state.tsne.points);
       state.tsne.Q = buildLowDimensionalQ(state.tsne.points);
-      state.tsne.kl = calculateKLDivergence(state.tsne.P, state.tsne.Q);
+      state.tsne.kl = calcUIKL(state.tsne.P, state.tsne.Q);
       $('#epoch-value').textContent = '0';
       $('#kl-value').textContent = state.tsne.kl.toFixed(4);
       $('#tsne-toggle').textContent = '▶ 시작하기';
@@ -1875,9 +1949,13 @@
         const p = P[pair.i][pair.j];
         const q = Q[pair.i][pair.j];
         const gap = p - q;
-        const contribution = p > 0 ? p * Math.log(p / Math.max(q, 1e-12)) : 0;
+        const contribution = p > 0 ? p * klLog(p / Math.max(q, 1e-12)) : 0;
         $(valueTarget).textContent = `점 ${pair.i + 1}–${pair.j + 1} · 거리 ${pair.distance.toFixed(2)} · p ${p.toFixed(5)} · q ${q.toFixed(5)} · p−q ${gap >= 0 ? '+' : ''}${gap.toFixed(5)} · KL몫 ${contribution.toFixed(5)}`;
-        $(verdictTarget).textContent = Math.abs(gap) < 1e-6 ? '두 확률이 거의 같아 힘이 균형을 이룹니다.' : gap > 0 ? 'p > q: 원본보다 멀게 보이므로 서로 당기는 인력이 생깁니다.' : 'p < q: 원본보다 가깝게 보이므로 서로 미는 척력이 생깁니다.';
+        $(verdictTarget).textContent = Math.abs(gap) < 1e-6
+          ? '두 확률이 거의 같아 이 쌍의 이동 기여가 0에 가깝습니다.'
+          : gap > 0
+            ? `p > q: 원본보다 멀게 보이므로 ${termAttractAction()}합니다.`
+            : `p < q: 원본보다 가깝게 보이므로 ${termRepelAction()}합니다.`;
       };
       describe(pairs.same, '#same-pair-values', '#same-pair-verdict');
       describe(pairs.cross, '#cross-pair-values', '#cross-pair-verdict');
@@ -1932,7 +2010,7 @@
       if (cw === 0 || ch === 0) { pauseTSNE('화면이 숨겨져 잠시 멈췄어요'); return; }
       const points = state.tsne.points;
       state.tsne.Q = buildLowDimensionalQ(points);
-      const exaggeration = state.tsne.epoch < 85 ? 1.55 : 1;
+      const exaggeration = state.settings.earlyExaggeration && state.tsne.epoch < 85 ? 1.55 : 1;
       const effectiveP = exaggeration === 1 ? state.tsne.P : state.tsne.P.map((row) => row.map((value) => value * exaggeration));
       const gradients = calculateTSNEGradient(points, effectiveP, state.tsne.Q);
       const step = state.tsne.learningRate * .018;
@@ -1948,14 +2026,22 @@
       points.forEach((point) => { point.x -= centerX; point.y -= centerY; });
       state.tsne.epoch += 1;
       state.tsne.Q = buildLowDimensionalQ(points);
-      state.tsne.kl = calculateKLDivergence(state.tsne.P, state.tsne.Q);
+      state.tsne.kl = calcUIKL(state.tsne.P, state.tsne.Q);
       $('#epoch-value').textContent = String(state.tsne.epoch);
       $('#kl-value').textContent = state.tsne.kl.toFixed(4);
-      $('#tsne-status-overlay').textContent = state.tsne.epoch < 85
-        ? '초기 과장(인력 강화): 같은 색끼리 먼저 모이는 중…'
-        : state.tsne.epoch < 240
-          ? '과장 해제: 두 군집이 거리와 모양을 다듬는 중…'
-          : 'KL이 낮은 2차원 지도를 안정화하는 중…';
+      if (state.settings.earlyExaggeration) {
+        $('#tsne-status-overlay').textContent = state.tsne.epoch < 85
+          ? `초기 과장(${termAttract()} 강화): 같은 색끼리 먼저 모이는 중…`
+          : state.tsne.epoch < 240
+            ? '과장 해제: 두 군집이 거리와 모양을 다듬는 중…'
+            : 'KL이 낮은 2차원 지도를 안정화하는 중…';
+      } else {
+        $('#tsne-status-overlay').textContent = state.tsne.epoch < 80
+          ? '모든 점 쌍의 P와 Q 차이를 계산해 이동 중…'
+          : state.tsne.epoch < 240
+            ? `p > q면 ${termAttract()}, p < q면 ${termRepel()} 방향으로 이동 중…`
+            : 'KL 발산이 낮은 2차원 지도를 다듬는 중…';
+      }
       if (state.tsne.epoch % 3 === 0) updatePairInspector();
       renderTSNE();
       if (state.tsne.epoch >= 420) {
@@ -2004,6 +2090,83 @@
       });
     });
 
+    function applyCurriculumSettings() {
+      const { naturalLog, physicsTerms, rawPQCompare, earlyExaggeration } = state.settings;
+      const activeCount = [naturalLog, physicsTerms, rawPQCompare, earlyExaggeration].filter(Boolean).length;
+      const badge = $('#settings-mode-badge');
+      badge.textContent = activeCount === 0 ? '교과서 기본 모드' : `확장 옵션 ${activeCount}개 켜짐`;
+      badge.className = activeCount === 0
+        ? 'rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700'
+        : 'rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-700';
+
+      // Lesson 3: w(D), w(d) textbook notation vs P-Q raw preview
+      $('#lesson3-p-title').textContent = rawPQCompare ? '고차원 정규분포 P' : '고차원 유사도 점수 w(D)';
+      $('#lesson3-p-formula').textContent = rawPQCompare ? 'P ∝ exp(−d²) · 빠르게 작아짐' : 'w(D) = exp(−D²) · 빠르게 작아짐';
+      $('#lesson3-q-title').textContent = rawPQCompare ? '저차원 t분포 Q' : '저차원 t분포 점수 w(d)';
+      $('#lesson3-q-formula').textContent = rawPQCompare ? 'Q ∝ 1/(1+d²) · 꼬리가 두꺼움' : 'w(d) = 1/(1+d²) · 꼬리가 두꺼움';
+      $('#lesson3-raw-note').innerHTML = rawPQCompare
+        ? '아래 P와 Q는 모든 점 쌍을 합해 1로 정규화하기 전의 <strong>닮음 점수</strong>입니다. 4차시에서는 이 점수들을 실제 확률로 바꾸어 비교합니다.'
+        : '아래 w(D)와 w(d)는 정규화하기 전의 <strong>닮음(유사도) 점수</strong>입니다. 전체 합으로 나누어야 4차시의 이웃 확률 P, Q가 됩니다.';
+      $('#lesson3-chart-title').textContent = rawPQCompare ? '거리에 따른 닮음 확률' : '거리에 따른 유사도 점수 w(d) 비교';
+      $('#lesson3-legend-p').textContent = rawPQCompare ? '정규분포 P' : '고차원 w(D)';
+      $('#lesson3-legend-q').textContent = rawPQCompare ? 't분포 Q' : '저차원 w(d)';
+      $('#lesson3-table-h1').textContent = rawPQCompare ? 'exp(−d²)' : 'w(D) = exp(−D²)';
+      $('#lesson3-table-h2').textContent = rawPQCompare ? '1/(1+d²)' : 'w(d) = 1/(1+d²)';
+      $('#lesson3-step3').innerHTML = rawPQCompare
+        ? `<strong>③ P−Q:</strong> 양수면 ${termAttractAction()}, 음수면 ${termRepelAction()} 방향으로 위치를 수정합니다.`
+        : `<strong>③ P와 Q 비교:</strong> 정규화한 뒤 p &gt; q면 ${termAttractAction()}, p &lt; q면 ${termRepelAction()}합니다.`;
+      $('#lesson3-textbook-score-note').classList.toggle('hidden', rawPQCompare);
+      $('#lesson3-pq-compare-box').classList.toggle('hidden', !rawPQCompare);
+      syncDistanceChartLabels();
+      updateDistanceLesson(state.distance);
+
+      // Lesson 4: log base & physics vs textbook terminology
+      const klFormulaStr = naturalLog ? 'KL(P ‖ Q) = Σ pᵢⱼ · ln(pᵢⱼ / qᵢⱼ)' : 'D_KL(P ‖ Q) = Σ pᵢⱼ · log₂(pᵢⱼ / qᵢⱼ)';
+      $('#tsne-svg-formula-expr').textContent = klFormulaStr;
+      $('#kl-box-formula').textContent = klFormulaStr;
+      $('#tsne-svg-attract-title').textContent = physicsTerms ? '↘ 붙을 때 (인력 예시) · 같은 무리 A1–A2' : '↘ 붙을 때 (가까워지도록 작용) · 같은 무리 A1–A2';
+      $('#tsne-svg-repel-title').textContent = physicsTerms ? '↗ 떨어질 때 (척력 예시) · 다른 무리 A1–B1' : '↗ 떨어질 때 (멀어지도록 작용) · 다른 무리 A1–B1';
+      $('#lesson4-force-chip').textContent = physicsTerms ? '인력과 척력' : '가까워짐·멀어짐 작용';
+      $('#tsne-svg-reading-note').innerHTML = physicsTerms
+        ? `읽는 순서: P가 큰 이웃을 지도에서 놓치면 <strong>인력</strong>, P가 작은데 지도에서 너무 붙여 놓으면 <strong>척력</strong>이 생깁니다. 이 두 힘은 ${naturalLog ? 'KL(P‖Q)' : 'D_KL(P‖Q)'}가 작아지는 경사하강 방향입니다.`
+        : `읽는 순서: pᵢⱼ &gt; qᵢⱼ면 <strong>가까워지도록</strong>, pᵢⱼ &lt; qᵢⱼ면 <strong>멀어지도록</strong> 작용합니다. 이는 ${naturalLog ? 'KL(P‖Q)' : 'D_KL(P‖Q)'}가 작아지는 경사하강 방향입니다.`;
+      $('#tsne-forces-heading').textContent = physicsTerms ? '지금 작동하는 두 힘' : '지금 작동하는 두 방향';
+      $('#tsne-force-attract-title').textContent = physicsTerms ? '↘ 인력 · 가까운 친구끼리' : '↘ p > q · 가까워지도록 작용';
+      $('#tsne-force-attract-desc').textContent = physicsTerms ? '고차원에서 가까웠던 같은 색 점은 서로 당깁니다.' : '고차원에서 가까웠던 같은 색 점은 거리를 줄여 q를 키웁니다.';
+      $('#tsne-force-repel-title').textContent = physicsTerms ? '↗ 척력 · 먼 점은 떨어지게' : '↗ p < q · 멀어지도록 작용';
+      $('#tsne-force-repel-desc').textContent = physicsTerms ? '다른 색 점과 너무 가까운 점은 서로 밀어냅니다.' : '다른 색 점과 너무 가까운 점은 거리를 늘려 q를 줄입니다.';
+      $('#pair-inspector-heading').textContent = physicsTerms ? 'pᵢⱼ − qᵢⱼ가 인력과 척력의 방향을 정합니다' : 'pᵢⱼ − qᵢⱼ가 가까워질지 멀어질지를 정합니다';
+      $('#pair-same-desc').textContent = `원본에서는 가까운 이웃이므로 대체로 pᵢⱼ > qᵢⱼ가 되어 ${termAttractAction()}합니다.`;
+      $('#pair-cross-desc').textContent = `원본에서는 먼 관계이므로 대체로 pᵢⱼ < qᵢⱼ가 되어 ${termRepelAction()}합니다.`;
+
+      setTSNENeighborStep(tsneNeighbor.step, true);
+      if (state.tsne.P.length && state.tsne.Q.length) {
+        state.tsne.kl = calcUIKL(state.tsne.P, state.tsne.Q);
+        $('#kl-value').textContent = state.tsne.kl.toFixed(4);
+        updatePairInspector();
+      }
+    }
+
+    const settingBindings = [
+      ['#opt-natural-log', 'naturalLog'],
+      ['#opt-physics-terms', 'physicsTerms'],
+      ['#opt-raw-pq-compare', 'rawPQCompare'],
+      ['#opt-early-exaggeration', 'earlyExaggeration'],
+    ];
+    settingBindings.forEach(([selector, key]) => {
+      $(selector).addEventListener('change', (event) => {
+        state.settings[key] = event.target.checked;
+        applyCurriculumSettings();
+      });
+    });
+    $('#reset-curriculum-settings').addEventListener('click', () => {
+      settingBindings.forEach(([selector, key]) => {
+        state.settings[key] = false;
+        $(selector).checked = false;
+      });
+      applyCurriculumSettings();
+    });
+
     sharedSlots[1].appendChild(sharedCanvasCard);
     $('#distance-slider').style.setProperty('--range-progress', '40%');
     $('#learning-rate').style.setProperty('--range-progress', '33.33%');
@@ -2015,6 +2178,7 @@
     applyPreset('positive');
     updateDistanceLesson(2);
     resetTSNE();
+    applyCurriculumSettings();
     switchTab(1);
   </script>
 </body>

@@ -178,14 +178,33 @@ async function connectCdp(url) {
 
     await cdp.evaluate("document.querySelector('#tab-3').click()");
     await waitFor(() => cdp.evaluate("typeof Chart !== 'undefined' && document.querySelector('#distance-chart').width > 0"), 'Chart.js did not initialize');
+    const textbookLesson3 = await cdp.evaluate(`(() => ({
+      badge: document.querySelector('#settings-mode-badge').textContent,
+      pTitle: document.querySelector('#lesson3-p-title').textContent,
+      pqHidden: document.querySelector('#lesson3-pq-compare-box').classList.contains('hidden'),
+      noteVisible: !document.querySelector('#lesson3-textbook-score-note').classList.contains('hidden')
+    }))()`);
+    assert.equal(textbookLesson3.badge, '교과서 기본 모드');
+    assert.match(textbookLesson3.pTitle, /w\(D\)/, 'default Lesson 3 must use textbook w(D) notation');
+    assert.equal(textbookLesson3.pqHidden, true, 'default Lesson 3 must hide raw P-Q force box');
+    assert.equal(textbookLesson3.noteVisible, true, 'default Lesson 3 must show textbook w(d) normalization note');
+
     const gapMeaning = await cdp.evaluate(`(() => {
+      document.querySelector('#opt-raw-pq-compare').click();
+      document.querySelector('#opt-physics-terms').click();
       const slider = document.querySelector('#distance-slider');
       slider.value = '2';
       slider.dispatchEvent(new Event('input', { bubbles: true }));
-      return { gap: document.querySelector('#similarity-gap').textContent, verdict: document.querySelector('#force-verdict').textContent };
+      return {
+        pqHidden: document.querySelector('#lesson3-pq-compare-box').classList.contains('hidden'),
+        gap: document.querySelector('#similarity-gap').textContent,
+        verdict: document.querySelector('#force-verdict').textContent
+      };
     })()`);
+    assert.equal(gapMeaning.pqHidden, false, 'checking opt-raw-pq-compare must show Lesson 3 P-Q comparison');
     assert.equal(gapMeaning.gap, '-0.181684');
-    assert.match(gapMeaning.verdict, /척력/, 'Q > P needs an explicit repulsion interpretation');
+    assert.match(gapMeaning.verdict, /척력/, 'Q > P with physics terms enabled needs repulsion wording');
+    await cdp.evaluate("document.querySelector('#reset-curriculum-settings').click()");
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
     const responsive = await cdp.evaluate(`(() => ({
@@ -266,10 +285,26 @@ async function connectCdp(url) {
     assert.equal(svgPair.step, 2);
     assert.ok([svgPair.p, svgPair.q, svgPair.gap, svgPair.crossP, svgPair.crossQ, svgPair.crossGap, svgPair.kl].every(Number.isFinite), 't-SNE SVG must expose finite same/cross P/Q/gap/KL values');
     assert.ok(svgPair.gap > 0 && svgPair.crossGap < 0, 'same-group pair must attract while cross-group pair repels in the mixed map');
-    assert.match(svgPair.formulaLive, /KL|p·ln\(p\/q\)/, 'step 2 must explain the KL divergence calculation');
-    assert.match(svgPair.attractFormula, /p·ln\(p\/q\)/, 'attraction example must show p*ln(p/q) calculation');
-    assert.match(svgPair.repelFormula, /척력/, 'repulsion example must explain negative p-q force');
+    assert.match(svgPair.formulaLive, /log₂/, 'default step 2 must use textbook log₂ notation');
+    assert.match(svgPair.attractFormula, /p·log₂\(p\/q\)/, 'default attraction example must show p*log₂(p/q)');
+    assert.match(svgPair.repelFormula, /멀어짐/, 'default repulsion example must use textbook 멀어짐 wording');
     assert.ok(svgPair.forceCount >= 4, 'step 2 must draw attraction and repulsion force arrows');
+
+    const extendedSvgPair = await cdp.evaluate(`(() => {
+      document.querySelector('#opt-natural-log').click();
+      document.querySelector('#opt-physics-terms').click();
+      return {
+        badge: document.querySelector('#settings-mode-badge').textContent,
+        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').textContent,
+        attractFormula: document.querySelector('#tsne-svg-attract-formula').textContent,
+        repelFormula: document.querySelector('#tsne-svg-repel-formula').textContent
+      };
+    })()`);
+    assert.equal(extendedSvgPair.badge, '확장 옵션 2개 켜짐');
+    assert.match(extendedSvgPair.formulaLive, /ln\(p\/q\)/, 'natural log option must switch formula bar to ln');
+    assert.match(extendedSvgPair.attractFormula, /p·ln\(p\/q\)/, 'natural log option must switch attraction formula to ln');
+    assert.match(extendedSvgPair.repelFormula, /척력/, 'physics terms option must switch wording to 척력');
+    await cdp.evaluate("document.querySelector('#reset-curriculum-settings').click()");
     await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"next\"]').click()");
     const svgMidStep = await cdp.evaluate(`(() => ({
       step: Number(document.querySelector('#tsne-neighbor-step').dataset.step),
