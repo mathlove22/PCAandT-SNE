@@ -249,18 +249,45 @@ async function connectCdp(url) {
       document.querySelector('[data-tsne-svg-action="next"]').click();
       document.querySelector('[data-tsne-svg-action="next"]').click();
       return {
+        step: Number(document.querySelector('#tsne-neighbor-step').dataset.step),
         p: Number(document.querySelector('#tsne-svg-p-value').textContent),
         q: Number(document.querySelector('#tsne-svg-q-value').textContent),
         gap: Number(document.querySelector('#tsne-svg-gap-value').textContent),
         crossP: Number(document.querySelector('#tsne-svg-cross-p-value').textContent),
         crossQ: Number(document.querySelector('#tsne-svg-cross-q-value').textContent),
-        crossGap: Number(document.querySelector('#tsne-svg-cross-gap-value').textContent)
+        crossGap: Number(document.querySelector('#tsne-svg-cross-gap-value').textContent),
+        kl: Number(document.querySelector('#tsne-svg-kl-value').textContent),
+        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').textContent,
+        attractFormula: document.querySelector('#tsne-svg-attract-formula').textContent,
+        repelFormula: document.querySelector('#tsne-svg-repel-formula').textContent,
+        forceCount: document.querySelectorAll('#tsne-force-arrows .tsne-svg-force').length
       };
     })()`);
-    assert.ok(Object.values(svgPair).every(Number.isFinite), 't-SNE SVG must expose finite same/cross P/Q/gap values');
+    assert.equal(svgPair.step, 2);
+    assert.ok([svgPair.p, svgPair.q, svgPair.gap, svgPair.crossP, svgPair.crossQ, svgPair.crossGap, svgPair.kl].every(Number.isFinite), 't-SNE SVG must expose finite same/cross P/Q/gap/KL values');
     assert.ok(svgPair.gap > 0 && svgPair.crossGap < 0, 'same-group pair must attract while cross-group pair repels in the mixed map');
+    assert.match(svgPair.formulaLive, /KL|p·ln\(p\/q\)/, 'step 2 must explain the KL divergence calculation');
+    assert.match(svgPair.attractFormula, /p·ln\(p\/q\)/, 'attraction example must show p*ln(p/q) calculation');
+    assert.match(svgPair.repelFormula, /척력/, 'repulsion example must explain negative p-q force');
+    assert.ok(svgPair.forceCount >= 4, 'step 2 must draw attraction and repulsion force arrows');
     await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"next\"]').click()");
-    assert.match(await cdp.evaluate("document.querySelector('#tsne-low-points [data-tsne-point]').style.transform"), /translate\([^0]/, 'KL step must move low-dimensional SVG points');
+    const svgMidStep = await cdp.evaluate(`(() => ({
+      step: Number(document.querySelector('#tsne-neighbor-step').dataset.step),
+      transform: document.querySelector('#tsne-low-points [data-tsne-point]').style.transform,
+      kl: Number(document.querySelector('#tsne-svg-kl-value').textContent)
+    }))()`);
+    assert.equal(svgMidStep.step, 3);
+    assert.match(svgMidStep.transform, /translate\([^0]/, 'KL step must move low-dimensional SVG points');
+    assert.ok(svgMidStep.kl < svgPair.kl, `intermediate movement must lower SVG KL (${svgPair.kl} → ${svgMidStep.kl})`);
+    await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"next\"]').click()");
+    const svgFinalStep = await cdp.evaluate(`(() => ({
+      step: Number(document.querySelector('#tsne-neighbor-step').dataset.step),
+      kl: Number(document.querySelector('#tsne-svg-kl-value').textContent),
+      forceCount: document.querySelectorAll('#tsne-force-arrows .tsne-svg-force').length
+    }))()`);
+    assert.equal(svgFinalStep.step, 4);
+    assert.ok(svgFinalStep.kl < svgMidStep.kl, `final convergence must further lower SVG KL (${svgMidStep.kl} → ${svgFinalStep.kl})`);
+    assert.equal(svgFinalStep.forceCount, 0, 'final converged state must clear temporary force arrows');
     await cdp.evaluate("document.querySelector('[data-tsne-svg-action=\"reset\"]').click(); document.querySelector('[data-tsne-svg-action=\"auto\"]').click()");
     await waitFor(() => cdp.evaluate("Number(document.querySelector('#tsne-neighbor-step').dataset.step) > 0"), 't-SNE SVG autoplay did not advance', 5000);
     await cdp.evaluate("document.querySelector('#tab-3').click()");

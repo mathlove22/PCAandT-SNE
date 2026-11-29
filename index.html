@@ -598,15 +598,15 @@
             <h3 class="mt-1 text-xl font-black text-[#12355b]">“섞였다”는 말부터 KL 발산까지, 한 쌍씩 따라가기</h3>
             <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-600">왼쪽은 원본 고차원 데이터에서 계산해 둔 <strong>이웃 정답표 P</strong>, 오른쪽은 컴퓨터가 임시로 찍은 2차원 좌표에서 계산한 <strong>현재 답안 Q</strong>입니다. 색은 정답 관계를 알려 주는 표지일 뿐, 색깔 자체가 점을 움직이지는 않습니다.</p>
           </div>
-          <span id="tsne-neighbor-step" data-step="0" class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700">1 / 4 · 원본 이웃 확인</span>
+          <span id="tsne-neighbor-step" data-step="0" class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700">1 / 5 · 원본 이웃 확인</span>
         </div>
         <div class="svg-lab mt-4">
           <svg id="tsne-neighbor-svg" class="edu-svg" viewBox="0 0 900 520" role="img" aria-labelledby="tsne-svg-title tsne-svg-desc">
             <title id="tsne-svg-title">고차원 이웃 지도와 저차원 임시 지도를 비교하는 t-SNE 단계 애니메이션</title>
             <desc id="tsne-svg-desc">왼쪽의 두 이웃 무리와 오른쪽의 섞인 임시 좌표를 비교하고, P와 Q의 차이가 점을 당기거나 밀어 두 군집을 만드는 과정을 보여 줍니다.</desc>
             <defs>
-              <marker id="tsne-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3478d4"/></marker>
-              <marker id="tsne-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e55353"/></marker>
+              <marker id="tsne-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker>
+              <marker id="tsne-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/></marker>
             </defs>
             <g id="tsne-high-panel">
               <rect x="18" y="48" width="410" height="410" rx="20" fill="#f7fbff" stroke="#cbddeb"/>
@@ -618,16 +618,38 @@
             <g id="tsne-low-panel">
               <rect x="472" y="48" width="410" height="410" rx="20" fill="#fffaf6" stroke="#ecd9ca"/>
               <text x="496" y="82" font-size="18" font-weight="900" fill="#12355b">② 2차원 지도: 현재 답안 Q</text>
-              <text x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
+              <text id="tsne-low-subtitle" x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
               <g id="tsne-low-edges"></g><g id="tsne-force-arrows"></g><g id="tsne-low-points"></g>
-              <text x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
+              <text id="tsne-low-footer" x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
             </g>
           </svg>
         </div>
-        <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_.65fr]">
-          <article class="stat-tile border-blue-100 bg-blue-50"><p class="text-xs font-black text-blue-800">↘ 같은 무리 A1–A2 · 놓친 진짜 이웃</p><p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-gap-value" class="font-black text-indigo-700">—</span></p><p class="mt-1 text-xs leading-5 text-slate-500">P가 더 크면 서로 당기는 인력</p></article>
-          <article class="stat-tile border-rose-100 bg-rose-50"><p class="text-xs font-black text-rose-800">↗ 다른 무리 A1–B1 · 잘못 붙은 가짜 이웃</p><p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-cross-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-cross-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-cross-gap-value" class="font-black text-rose-700">—</span></p><p class="mt-1 text-xs leading-5 text-slate-500">Q가 더 크면 서로 밀어내는 척력</p></article>
-          <div class="stat-tile"><p class="text-xs font-bold text-slate-500">모든 쌍의 전체 KL 벌점</p><p id="tsne-svg-kl-value" class="mt-1 font-mono text-lg font-black text-rose-700">—</p><p class="mt-1 text-xs leading-5 text-slate-500">낮을수록 원본 이웃 지도를 잘 재현</p></div>
+        <div id="tsne-svg-kl-formula-bar" class="mt-4 rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black tracking-wide text-emerald-300">KL 발산 계산식</span>
+            <span class="font-mono text-xs text-slate-300">KL(P ‖ Q) = Σ pᵢⱼ · ln(pᵢⱼ / qᵢⱼ)</span>
+          </div>
+          <p id="tsne-svg-kl-formula-live" class="mt-1.5 font-mono text-xs leading-6 text-amber-200 sm:text-sm">준비: 원본 이웃 정답표 P를 먼저 확인합니다.</p>
+        </div>
+        <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_.7fr]">
+          <article class="stat-tile border-blue-100 bg-blue-50">
+            <p class="text-xs font-black text-blue-800">↘ 붙을 때 (인력 예시) · 같은 무리 A1–A2</p>
+            <p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-gap-value" class="font-black text-indigo-700">—</span></p>
+            <p id="tsne-svg-attract-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-blue-900">p·ln(p/q) 계산 대기</p>
+            <p id="tsne-svg-attract-reason" class="mt-1.5 text-xs leading-5 text-slate-600">P가 더 크면 거리 d를 줄여 Q를 키워야 ln(P/Q) 벌점이 줄어듭니다.</p>
+          </article>
+          <article class="stat-tile border-rose-100 bg-rose-50">
+            <p class="text-xs font-black text-rose-800">↗ 떨어질 때 (척력 예시) · 다른 무리 A1–B1</p>
+            <p class="mt-2 font-mono text-sm leading-6 text-slate-700">P <span id="tsne-svg-cross-p-value" class="font-black text-blue-700">—</span> · Q <span id="tsne-svg-cross-q-value" class="font-black text-emerald-700">—</span> · P−Q <span id="tsne-svg-cross-gap-value" class="font-black text-rose-700">—</span></p>
+            <p id="tsne-svg-repel-formula" class="mt-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-xs leading-5 text-rose-900">(p−q) 기울기 부호 대기</p>
+            <p id="tsne-svg-repel-reason" class="mt-1.5 text-xs leading-5 text-slate-600">Q 합은 1로 고정돼 있어, 남남이 Q를 차지하면 진짜 이웃의 Q가 줄어듭니다. 밀어내야 전체 KL이 내려갑니다.</p>
+          </article>
+          <div class="stat-tile">
+            <p class="text-xs font-bold text-slate-500">모든 쌍의 전체 KL 벌점</p>
+            <p id="tsne-svg-kl-value" class="mt-1 font-mono text-lg font-black text-rose-700">—</p>
+            <p id="tsne-svg-kl-change" class="mt-1 font-mono text-xs font-bold text-emerald-700">초기값 대비 변화 계산</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">낮을수록 원본 이웃 지도를 잘 재현</p>
+          </div>
         </div>
         <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4" aria-live="polite">
           <p id="tsne-svg-narration" class="text-sm font-black leading-6 text-indigo-900">먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.</p>
@@ -1089,16 +1111,21 @@
       { group: 1, label: 'B2', high: [350, 275], initial: [.95, -.2], final: [2.25, -.25] },
       { group: 1, label: 'B3', high: [365, 355], initial: [-.15, .9], final: [1.85, .8] },
     ];
-    const tsneNeighbor = { step: 0, timer: null, built: false, P: [], initialQ: [], finalQ: [], initialKL: 0, finalKL: 0 };
+    const tsneNeighbor = { step: 0, timer: null, built: false, P: [], stageLayouts: [], stageQ: [], stageKL: [] };
     const tsneNeighborCopy = [
-      ['1 / 4 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점은 서로 가까운 이웃이라 P가 크고, 다른 무리 점과의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 답입니다. 가까워 보인다는 사실만으로 실제로 닮았다고 결론 내리면 안 됩니다.'],
-      ['2 / 4 · 무작위 지도', '오른쪽은 2차원 좌표를 아직 모르기 때문에 중앙 근처에 임시로 놓은 출발점입니다.', 'A와 B가 섞였다는 말은 원본에서 먼 두 무리가 현재 지도에서는 뒤엉켜 보인다는 뜻입니다. 이것은 데이터의 성질이 아니라 아직 틀린 배치입니다.'],
-      ['3 / 4 · P와 Q 채점', '대표로 A1–A2와 A1–B1을 함께 봅니다. 원본 P와 현재 지도 Q의 차이가 인력과 척력의 방향을 가릅니다.', 'A1–A2는 P가 Q보다 커서 당겨야 하고, A1–B1은 Q가 P보다 커서 밀어내야 합니다. 모든 쌍의 어긋남을 합한 값이 KL 발산입니다.'],
-      ['4 / 4 · KL이 작아지는 이동', '파란 화살표는 놓친 이웃을 당기는 인력, 빨간 화살표는 가짜 이웃을 떼어 놓는 척력입니다. 점들은 두 힘의 합인 기울기를 따라 조금씩 이동합니다.', '이동 뒤 같은 무리는 모이고 다른 무리는 떨어지며 KL 벌점이 낮아집니다. 실제 시뮬레이터에서는 이 한 걸음을 수백 번 반복합니다.'],
+      ['1 / 5 · 원본 이웃 확인', '먼저 왼쪽을 보세요. 같은 무리 세 점(A1–A2–A3, B1–B2–B3)은 가까운 이웃이라 P가 크고, 다른 무리와의 P는 거의 0입니다.', '오른쪽 좌표는 아직 채점 전 임시 배치입니다. 가까워 보인다고 실제로 닮았다고 결론 내리면 안 됩니다.'],
+      ['2 / 5 · 무작위 배치와 초기 KL 채점', '오른쪽 2차원 지도에서 현재 거리를 재어 Q를 계산해 보니, 같은 무리 A1–A2는 멀고(q 작음) 다른 무리 A1–B1은 가까이 붙어 있습니다(q 큼).', '원본 정답표 P와 현재 답안 Q의 어긋남을 KL 발산으로 모두 더하면 초기 벌점이 크게 나옵니다.'],
+      ['3 / 5 · 왜 붙고 왜 떨어질까? (KL 식 비교)', 'A1–A2는 p > q라서 양수 벌점 p·ln(p/q)가 크게 남습니다 → 거리를 줄여 q를 키워야 KL이 작아지므로 서로 당깁니다(파란 인력).', '반대로 A1–B1은 p ≈ 0인데 q가 커서 (p−q) < 0입니다 → Q의 총합이 1로 고정돼 있으므로 둘을 밀어내어 q를 줄여야 진짜 이웃에게 몫을 돌려주어 전체 KL이 내려갑니다(빨간 척력).'],
+      ['4 / 5 · 기울기 따라 1차 이동 (KL 감소)', '인력과 척력을 따라 점들이 실제로 한 걸음 움직였습니다. A1–A2는 가까워지며 q가 커졌고, A1–B1은 멀어지며 q가 줄어들었습니다.', '움직인 뒤 다시 Q를 계산해 KL 발산 식에 대입하면 전체 벌점이 큰 폭으로 줄어든 것을 확인할 수 있습니다.'],
+      ['5 / 5 · 군집 완성 (KL 최소화)', '같은 무리는 모이고 다른 무리는 충분히 떨어지면서 두 힘의 크기가 줄어들어 안정되었습니다.', '이제 각 쌍의 q가 원본 p와 비슷해져 전체 KL 발산이 최소 수준으로 낮아졌습니다.'],
     ];
 
     function tsneNeighborToSVG(point) {
       return { x: 677 + point[0] * 67, y: 270 - point[1] * 67 };
+    }
+
+    function lerpTSNECoords(a, b, t) {
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     }
 
     function createTSNEPoint(point, position, side) {
@@ -1136,6 +1163,115 @@
       return line;
     }
 
+    function createSVGForceArrow(from, to, color, markerId, labelText) {
+      const group = document.createElementNS(SVG_NS, 'g');
+      group.classList.add('tsne-svg-force');
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', from.x.toFixed(1));
+      line.setAttribute('y1', from.y.toFixed(1));
+      line.setAttribute('x2', to.x.toFixed(1));
+      line.setAttribute('y2', to.y.toFixed(1));
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', '4.2');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('marker-end', `url(#${markerId})`);
+      group.appendChild(line);
+      if (labelText) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const tx = clamp(to.x + (dx / len) * 14, 512, 842);
+        const ty = clamp(to.y + (dy / len) * 14 + 4, 134, 412);
+        const badge = document.createElementNS(SVG_NS, 'rect');
+        badge.setAttribute('x', (tx - 20).toFixed(1));
+        badge.setAttribute('y', (ty - 12).toFixed(1));
+        badge.setAttribute('width', '40');
+        badge.setAttribute('height', '16');
+        badge.setAttribute('rx', '8');
+        badge.setAttribute('fill', '#ffffff');
+        badge.setAttribute('fill-opacity', '0.92');
+        badge.setAttribute('stroke', color);
+        badge.setAttribute('stroke-width', '1');
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', tx.toFixed(1));
+        label.setAttribute('y', ty.toFixed(1));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', '10');
+        label.setAttribute('font-weight', '900');
+        label.setAttribute('fill', color);
+        label.textContent = labelText;
+        group.append(badge, label);
+      }
+      return group;
+    }
+
+    function updateTSNEForceArrows(coords, Q, visible) {
+      const forceGroup = $('#tsne-force-arrows');
+      forceGroup.textContent = '';
+      if (!visible) return;
+      const pA1 = tsneNeighborToSVG(coords[0]);
+      const pA2 = tsneNeighborToSVG(coords[1]);
+      const pB1 = tsneNeighborToSVG(coords[3]);
+
+      const attractDx = pA2.x - pA1.x;
+      const attractDy = pA2.y - pA1.y;
+      const attractDist = Math.max(1, Math.hypot(attractDx, attractDy));
+      const ux = attractDx / attractDist;
+      const uy = attractDy / attractDist;
+      const attractGap = Math.max(0, tsneNeighbor.P[0][1] - Q[0][1]);
+      const attractLen = Math.min(clamp(attractGap * 480, 18, 34), Math.max(14, (attractDist - 46) / 2));
+      const a1Start = { x: pA1.x + ux * 21, y: pA1.y + uy * 21 };
+      const a1End = { x: a1Start.x + ux * attractLen, y: a1Start.y + uy * attractLen };
+      const a2Start = { x: pA2.x - ux * 21, y: pA2.y - uy * 21 };
+      const a2End = { x: a2Start.x - ux * attractLen, y: a2Start.y - uy * attractLen };
+
+      const repelDx = pB1.x - pA1.x;
+      const repelDy = pB1.y - pA1.y;
+      const repelDist = Math.max(1, Math.hypot(repelDx, repelDy));
+      const vx = repelDx / repelDist;
+      const vy = repelDy / repelDist;
+      const repelGap = Math.max(0, Q[0][3] - tsneNeighbor.P[0][3]);
+      const repelLen = clamp(repelGap * 820, 20, 36);
+      const a1OutStart = { x: pA1.x - vx * 21, y: pA1.y - vy * 21 };
+      const a1OutEnd = { x: clamp(a1OutStart.x - vx * repelLen, 496, 858), y: clamp(a1OutStart.y - vy * repelLen, 132, 412) };
+      const b1OutStart = { x: pB1.x + vx * 22, y: pB1.y + vy * 22 };
+      const b1OutEnd = { x: clamp(b1OutStart.x + vx * repelLen, 496, 858), y: clamp(b1OutStart.y + vy * repelLen, 132, 412) };
+
+      const arrows = [
+        createSVGForceArrow(a1Start, a1End, '#2563eb', 'tsne-arrow-blue', ''),
+        createSVGForceArrow(a2Start, a2End, '#2563eb', 'tsne-arrow-blue', ''),
+        createSVGForceArrow(a1OutStart, a1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
+        createSVGForceArrow(b1OutStart, b1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
+      ];
+      // Add single clear attraction pill near A1-A2 midpoint
+      const midX = (pA1.x + pA2.x) / 2 - uy * 18;
+      const midY = (pA1.y + pA2.y) / 2 + ux * 18;
+      const pillGroup = document.createElementNS(SVG_NS, 'g');
+      pillGroup.classList.add('tsne-svg-force');
+      const pillRect = document.createElementNS(SVG_NS, 'rect');
+      pillRect.setAttribute('x', (midX - 20).toFixed(1));
+      pillRect.setAttribute('y', (midY - 9).toFixed(1));
+      pillRect.setAttribute('width', '40');
+      pillRect.setAttribute('height', '16');
+      pillRect.setAttribute('rx', '8');
+      pillRect.setAttribute('fill', '#ffffff');
+      pillRect.setAttribute('fill-opacity', '0.94');
+      pillRect.setAttribute('stroke', '#2563eb');
+      pillRect.setAttribute('stroke-width', '1');
+      const pillText = document.createElementNS(SVG_NS, 'text');
+      pillText.setAttribute('x', midX.toFixed(1));
+      pillText.setAttribute('y', (midY + 3).toFixed(1));
+      pillText.setAttribute('text-anchor', 'middle');
+      pillText.setAttribute('font-size', '10');
+      pillText.setAttribute('font-weight', '900');
+      pillText.setAttribute('fill', '#2563eb');
+      pillText.textContent = '인력';
+      pillGroup.append(pillRect, pillText);
+      arrows.push(pillGroup);
+      forceGroup.append(...arrows);
+      requestAnimationFrame(() => arrows.forEach((node) => node.classList.add('visible')));
+    }
+
     function buildTSNENeighborMarks() {
       if (tsneNeighbor.built) return;
       const highPoints = $('#tsne-high-points');
@@ -1151,29 +1287,31 @@
           const lowFrom = tsneNeighborToSVG(from.initial);
           const lowTo = tsneNeighborToSVG(to.initial);
           const pair = `${i}-${j}`;
-          lowEdges.appendChild(createTSNEEdge(lowFrom, lowTo, { color: pair === '0-1' ? '#3478d4' : pair === '0-3' ? '#e55353' : '#c8d3dd', width: pair === '0-1' || pair === '0-3' ? '5' : '1.2', dash: pair === '0-3' ? '7 6' : '', pair }));
+          lowEdges.appendChild(createTSNEEdge(lowFrom, lowTo, { color: pair === '0-1' ? '#2563eb' : pair === '0-3' ? '#dc2626' : '#c8d3dd', width: pair === '0-1' || pair === '0-3' ? '5' : '1.2', dash: pair === '0-3' ? '7 6' : '', pair }));
         }
       }
       TSNE_NEIGHBOR_POINTS.forEach((point) => lowPoints.appendChild(createTSNEPoint(point, tsneNeighborToSVG(point.initial), 'low')));
-      const forceGroup = $('#tsne-force-arrows');
-      const pull = createTSNEEdge({ x: 638, y: 222 }, { x: 595, y: 245 }, { color: '#3478d4', width: '5' });
-      pull.classList.add('tsne-svg-force'); pull.setAttribute('marker-end', 'url(#tsne-arrow-blue)');
-      const repel = createTSNEEdge({ x: 630, y: 307 }, { x: 700, y: 340 }, { color: '#e55353', width: '5' });
-      repel.classList.add('tsne-svg-force'); repel.setAttribute('marker-end', 'url(#tsne-arrow-red)');
-      forceGroup.append(pull, repel);
       tsneNeighbor.P = buildHighDimensionalP(TSNE_NEIGHBOR_POINTS);
-      tsneNeighbor.initialQ = buildLowDimensionalQ(TSNE_NEIGHBOR_POINTS.map((point) => ({ x: point.initial[0], y: point.initial[1] })));
-      tsneNeighbor.finalQ = buildLowDimensionalQ(TSNE_NEIGHBOR_POINTS.map((point) => ({ x: point.final[0], y: point.final[1] })));
-      tsneNeighbor.initialKL = calculateKLDivergence(tsneNeighbor.P, tsneNeighbor.initialQ);
-      tsneNeighbor.finalKL = calculateKLDivergence(tsneNeighbor.P, tsneNeighbor.finalQ);
+      tsneNeighbor.stageLayouts = [0, 0.55, 1].map((progress) =>
+        TSNE_NEIGHBOR_POINTS.map((point) => lerpTSNECoords(point.initial, point.final, progress))
+      );
+      tsneNeighbor.stageQ = tsneNeighbor.stageLayouts.map((coords) =>
+        buildLowDimensionalQ(coords.map(([x, y]) => ({ x, y })))
+      );
+      tsneNeighbor.stageKL = tsneNeighbor.stageQ.map((Q) =>
+        calculateKLDivergence(tsneNeighbor.P, Q)
+      );
       tsneNeighbor.built = true;
     }
 
-    function updateTSNENeighborMath(useFinal = false) {
-      const Q = useFinal ? tsneNeighbor.finalQ : tsneNeighbor.initialQ;
+    function updateTSNENeighborMath(stageIndex) {
+      const Q = tsneNeighbor.stageQ[stageIndex];
+      const kl = tsneNeighbor.stageKL[stageIndex];
+      const initialKL = tsneNeighbor.stageKL[0];
       const p = tsneNeighbor.P[0][1];
       const q = Q[0][1];
       const gap = p - q;
+      const klTerm = p * Math.log(p / q);
       const crossP = tsneNeighbor.P[0][3];
       const crossQ = Q[0][3];
       const crossGap = crossP - crossQ;
@@ -1183,7 +1321,38 @@
       $('#tsne-svg-cross-p-value').textContent = crossP.toFixed(5);
       $('#tsne-svg-cross-q-value').textContent = crossQ.toFixed(5);
       $('#tsne-svg-cross-gap-value').textContent = `${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)}`;
-      $('#tsne-svg-kl-value').textContent = (useFinal ? tsneNeighbor.finalKL : tsneNeighbor.initialKL).toFixed(4);
+      $('#tsne-svg-kl-value').textContent = kl.toFixed(4);
+      $('#tsne-svg-attract-formula').textContent = `p·ln(p/q) = ${p.toFixed(4)} × ln(${p.toFixed(4)}/${q.toFixed(4)}) = +${klTerm.toFixed(4)}`;
+      $('#tsne-svg-repel-formula').textContent = `p − q = ${crossP.toFixed(5)} − ${crossQ.toFixed(5)} = ${crossGap >= 0 ? '+' : ''}${crossGap.toFixed(5)} (< 0 → 척력)`;
+
+      if (tsneNeighbor.step === 0) {
+        $('#tsne-svg-kl-formula-live').textContent = `준비: 원본 정답표 P 고정 (A1–A2는 p=${p.toFixed(4)}로 큼, A1–B1은 p=${crossP.toFixed(5)}로 거의 0)`;
+        $('#tsne-svg-kl-change').textContent = '2단계부터 현재 지도의 Q와 KL 계산';
+        $('#tsne-svg-attract-reason').textContent = '원본에서 가까운 이웃입니다. 새 지도에서도 Q가 커지도록 가까이 붙어야 합니다.';
+        $('#tsne-svg-repel-reason').textContent = '원본에서 먼 다른 무리입니다. 새 지도에서 Q가 커지지 않도록 떨어져 있어야 합니다.';
+      } else if (tsneNeighbor.step === 1) {
+        $('#tsne-svg-kl-formula-live').textContent = `초기 채점: KL(P‖Q) = Σ p·ln(p/q) = ${kl.toFixed(4)}  (A1–B1은 붙고 A1–A2는 떨어져 벌점이 큼)`;
+        $('#tsne-svg-kl-change').textContent = `기준값 ${initialKL.toFixed(4)} (이동 전)`;
+        $('#tsne-svg-attract-reason').textContent = 'A1–A2가 멀리 떨어져 Q가 P의 1/4 수준입니다. 큰 양수 벌점(+0.1173)이 발생했습니다.';
+        $('#tsne-svg-repel-reason').textContent = 'A1–B1이 가까이 붙어 Q(0.0387)를 크게 차지해, 진짜 이웃이 받을 Q 몫을 빼앗고 있습니다.';
+      } else if (tsneNeighbor.step === 2) {
+        $('#tsne-svg-kl-formula-live').textContent = `힘 결정: A1–A2는 p·ln(p/q)=+${klTerm.toFixed(4)} → 거리↓·Q↑로 인력(↘↙)  |  A1–B1은 p−q=${crossGap.toFixed(4)} < 0 → 거리↑·Q↓로 척력(↙↗)`;
+        $('#tsne-svg-kl-change').textContent = `현재 ${kl.toFixed(4)} · 이동 준비`;
+        $('#tsne-svg-attract-reason').textContent = 'P > Q이므로 두 점이 가까워져 Q가 커질수록 ln(P/Q)가 0에 가까워져 KL 벌점이 줄어듭니다.';
+        $('#tsne-svg-repel-reason').textContent = 'P < Q라 기울기 부호 (p−q)가 음수입니다. 둘이 떨어져 Q를 줄여야 아낀 몫이 이웃에게 돌아가 전체 KL이 감소합니다.';
+      } else if (tsneNeighbor.step === 3) {
+        const dropPct = ((initialKL - kl) / initialKL) * 100;
+        $('#tsne-svg-kl-formula-live').textContent = `1차 이동 후 재계산: A1–A2 q=${q.toFixed(4)}↑ (항 +${klTerm.toFixed(4)}↓), A1–B1 q=${crossQ.toFixed(4)}↓  ⇒  KL: ${initialKL.toFixed(4)} → ${kl.toFixed(4)}`;
+        $('#tsne-svg-kl-change').textContent = `${initialKL.toFixed(4)} → ${kl.toFixed(4)} (−${dropPct.toFixed(1)}%)`;
+        $('#tsne-svg-attract-reason').textContent = `A1–A2가 가까워지며 Q가 약 2배(${q.toFixed(4)}) 커졌고 KL 기여 벌점이 절반 가까이 줄었습니다.`;
+        $('#tsne-svg-repel-reason').textContent = `A1–B1이 멀어지며 Q가 절반 이하(${crossQ.toFixed(4)})로 줄어, 남은 척력도 약해졌습니다.`;
+      } else {
+        const dropPct = ((initialKL - kl) / initialKL) * 100;
+        $('#tsne-svg-kl-formula-live').textContent = `수렴 완료: A1–A2 q=${q.toFixed(4)} (항 +${klTerm.toFixed(4)}), A1–B1 q=${crossQ.toFixed(4)}  ⇒  KL: ${initialKL.toFixed(4)} → ${kl.toFixed(4)} (−${dropPct.toFixed(1)}%)`;
+        $('#tsne-svg-kl-change').textContent = `${initialKL.toFixed(4)} → ${kl.toFixed(4)} (−${dropPct.toFixed(1)}%)`;
+        $('#tsne-svg-attract-reason').textContent = '같은 무리가 충분히 모여 Q가 P와 비슷해졌고 KL 벌점이 크게 낮아졌습니다.';
+        $('#tsne-svg-repel-reason').textContent = '서로 다른 무리가 멀리 떨어져 불필요한 Q 점유가 사라지며 두 군집이 분리되었습니다.';
+      }
     }
 
     function updateTSNENeighborLayout() {
@@ -1205,7 +1374,7 @@
     function setTSNENeighborStep(step, keepAuto = false) {
       buildTSNENeighborMarks();
       if (!keepAuto) stopTSNENeighborAuto();
-      tsneNeighbor.step = clamp(Number(step), 0, 3);
+      tsneNeighbor.step = clamp(Number(step), 0, 4);
       const [label, narration, verdict] = tsneNeighborCopy[tsneNeighbor.step];
       const badge = $('#tsne-neighbor-step');
       badge.textContent = label; badge.dataset.step = String(tsneNeighbor.step);
@@ -1213,30 +1382,37 @@
       $('#tsne-svg-verdict').textContent = verdict;
       const lowVisible = tsneNeighbor.step >= 1;
       const compareVisible = tsneNeighbor.step >= 2;
-      const finalPosition = tsneNeighbor.step >= 3;
+      const stageIndex = tsneNeighbor.step <= 2 ? 0 : tsneNeighbor.step === 3 ? 1 : 2;
+      const currentCoords = tsneNeighbor.stageLayouts[stageIndex];
+      const showForces = tsneNeighbor.step === 2 || tsneNeighbor.step === 3;
+      $('#tsne-low-subtitle').textContent =
+        tsneNeighbor.step <= 1
+          ? '처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음'
+          : tsneNeighbor.step === 2
+            ? 'P와 Q를 비교해 인력(파랑)·척력(빨강) 방향 결정'
+            : tsneNeighbor.step === 3
+              ? '기울기 방향으로 한 걸음 이동하며 KL 벌점 감소 중'
+              : '같은 무리는 모이고 다른 무리는 떨어져 KL 최소화 완료';
+      $('#tsne-low-footer').textContent =
+        tsneNeighbor.step === 4
+          ? `KL 발산 ${tsneNeighbor.stageKL[0].toFixed(4)} → ${tsneNeighbor.stageKL[2].toFixed(4)}로 감소 완료`
+          : 'Q는 점이 움직일 때마다 다시 계산';
       $$('.tsne-svg-point', $('#tsne-low-points')).forEach((mark, index) => {
         mark.classList.toggle('tsne-svg-muted', !lowVisible);
         const start = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[index].initial);
-        const finish = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[index].final);
-        mark.style.transform = finalPosition ? `translate(${(finish.x - start.x).toFixed(1)}px, ${(finish.y - start.y).toFixed(1)}px)` : 'translate(0px, 0px)';
+        const target = tsneNeighborToSVG(currentCoords[index]);
+        mark.style.transform = stageIndex > 0 ? `translate(${(target.x - start.x).toFixed(1)}px, ${(target.y - start.y).toFixed(1)}px)` : 'translate(0px, 0px)';
       });
       $$('.tsne-svg-edge', $('#tsne-low-edges')).forEach((line) => {
         const highlighted = line.dataset.pair === '0-1' || line.dataset.pair === '0-3';
         line.style.opacity = compareVisible ? (highlighted ? '1' : '.13') : (lowVisible ? '.22' : '0');
-        if (finalPosition) {
-          const [i, j] = line.dataset.pair.split('-').map(Number);
-          const from = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[i].final);
-          const to = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[j].final);
-          line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
-        } else {
-          const [i, j] = line.dataset.pair.split('-').map(Number);
-          const from = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[i].initial);
-          const to = tsneNeighborToSVG(TSNE_NEIGHBOR_POINTS[j].initial);
-          line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
-        }
+        const [i, j] = line.dataset.pair.split('-').map(Number);
+        const from = tsneNeighborToSVG(currentCoords[i]);
+        const to = tsneNeighborToSVG(currentCoords[j]);
+        line.setAttribute('x1', from.x); line.setAttribute('y1', from.y); line.setAttribute('x2', to.x); line.setAttribute('y2', to.y);
       });
-      $$('.tsne-svg-force', $('#tsne-force-arrows')).forEach((arrow) => arrow.classList.toggle('visible', finalPosition));
-      updateTSNENeighborMath(finalPosition);
+      updateTSNEForceArrows(currentCoords, tsneNeighbor.stageQ[stageIndex], showForces);
+      updateTSNENeighborMath(stageIndex);
     }
 
     function toggleTSNENeighborAuto() {
@@ -1245,12 +1421,12 @@
         $('#tsne-svg-verdict').textContent = '기기에서 동작 줄이기가 설정되어 있어 자동 재생 대신 이전·다음 버튼을 사용합니다.';
         return;
       }
-      if (tsneNeighbor.step >= 3) setTSNENeighborStep(0, true);
+      if (tsneNeighbor.step >= 4) setTSNENeighborStep(0, true);
       $('[data-tsne-svg-action="auto"]').textContent = 'Ⅱ 일시정지';
       tsneNeighbor.timer = setInterval(() => {
-        if (tsneNeighbor.step >= 3) { stopTSNENeighborAuto(); return; }
+        if (tsneNeighbor.step >= 4) { stopTSNENeighborAuto(); return; }
         setTSNENeighborStep(tsneNeighbor.step + 1, true);
-      }, 1800);
+      }, 2300);
     }
 
     const sharedCanvasCard = $('#shared-canvas-card');
