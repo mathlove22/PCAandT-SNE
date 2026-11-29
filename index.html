@@ -834,7 +834,7 @@
         const size = Math.max(2, groupSizes.get(group) || 2);
         const angle = (2 * Math.PI * (orderInGroup[i] - orderInGroup[j])) / size;
         const circularDistanceSq = 2 - 2 * Math.cos(angle);
-        return .02 + Math.exp(-2.2 * circularDistanceSq);
+        return .15 + Math.exp(-.6 * circularDistanceSq);
       }));
       return normalizePairMatrix(raw);
     }
@@ -1333,8 +1333,8 @@
       } else if (tsneNeighbor.step === 1) {
         $('#tsne-svg-kl-formula-live').textContent = `초기 채점: KL(P‖Q) = Σ p·ln(p/q) = ${kl.toFixed(4)}  (A1–B1은 붙고 A1–A2는 떨어져 벌점이 큼)`;
         $('#tsne-svg-kl-change').textContent = `기준값 ${initialKL.toFixed(4)} (이동 전)`;
-        $('#tsne-svg-attract-reason').textContent = 'A1–A2가 멀리 떨어져 Q가 P의 1/4 수준입니다. 큰 양수 벌점(+0.1173)이 발생했습니다.';
-        $('#tsne-svg-repel-reason').textContent = 'A1–B1이 가까이 붙어 Q(0.0387)를 크게 차지해, 진짜 이웃이 받을 Q 몫을 빼앗고 있습니다.';
+        $('#tsne-svg-attract-reason').textContent = `A1–A2가 멀리 떨어져 Q가 P보다 훨씬 작습니다. 큰 양수 벌점(+${klTerm.toFixed(4)})이 발생했습니다.`;
+        $('#tsne-svg-repel-reason').textContent = `A1–B1이 가까이 붙어 Q(${crossQ.toFixed(4)})를 크게 차지해, 진짜 이웃이 받을 Q 몫을 빼앗고 있습니다.`;
       } else if (tsneNeighbor.step === 2) {
         $('#tsne-svg-kl-formula-live').textContent = `힘 결정: A1–A2는 p·ln(p/q)=+${klTerm.toFixed(4)} → 거리↓·Q↑로 인력(↘↙)  |  A1–B1은 p−q=${crossGap.toFixed(4)} < 0 → 거리↑·Q↓로 척력(↙↗)`;
         $('#tsne-svg-kl-change').textContent = `현재 ${kl.toFixed(4)} · 이동 준비`;
@@ -1884,7 +1884,7 @@
     }
 
     function tsneToCanvas(point, size) {
-      const range = 3.5;
+      const range = 3.7;
       const side = Math.min(size.width, size.height);
       const offsetX = (size.width - side) / 2;
       const offsetY = (size.height - side) / 2;
@@ -1932,7 +1932,9 @@
       if (cw === 0 || ch === 0) { pauseTSNE('화면이 숨겨져 잠시 멈췄어요'); return; }
       const points = state.tsne.points;
       state.tsne.Q = buildLowDimensionalQ(points);
-      const gradients = calculateTSNEGradient(points, state.tsne.P, state.tsne.Q);
+      const exaggeration = state.tsne.epoch < 85 ? 1.55 : 1;
+      const effectiveP = exaggeration === 1 ? state.tsne.P : state.tsne.P.map((row) => row.map((value) => value * exaggeration));
+      const gradients = calculateTSNEGradient(points, effectiveP, state.tsne.Q);
       const step = state.tsne.learningRate * .018;
       const momentum = state.tsne.epoch < 80 ? .55 : .72;
       points.forEach((point, index) => {
@@ -1949,7 +1951,11 @@
       state.tsne.kl = calculateKLDivergence(state.tsne.P, state.tsne.Q);
       $('#epoch-value').textContent = String(state.tsne.epoch);
       $('#kl-value').textContent = state.tsne.kl.toFixed(4);
-      $('#tsne-status-overlay').textContent = state.tsne.epoch < 80 ? 'P−Q로 모든 점 쌍의 힘을 계산 중…' : state.tsne.epoch < 220 ? '같은 색은 당기고 다른 색은 밀어내는 중…' : 'KL이 낮은 2차원 지도를 다듬는 중…';
+      $('#tsne-status-overlay').textContent = state.tsne.epoch < 85
+        ? '초기 과장(인력 강화): 같은 색끼리 먼저 모이는 중…'
+        : state.tsne.epoch < 240
+          ? '과장 해제: 두 군집이 거리와 모양을 다듬는 중…'
+          : 'KL이 낮은 2차원 지도를 안정화하는 중…';
       if (state.tsne.epoch % 3 === 0) updatePairInspector();
       renderTSNE();
       if (state.tsne.epoch >= 420) {

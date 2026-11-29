@@ -176,6 +176,7 @@ const mixedQ = buildLowDimensionalQ(mixedLayout);
 const separatedQ = buildLowDimensionalQ(separatedLayout);
 assert.ok(Math.abs(mixedQ.flat().reduce((sum, value) => sum + value, 0) - 1) < 1e-12, 'Q must sum to one');
 assert.ok(calculateKLDivergence(highP, mixedQ) > calculateKLDivergence(highP, separatedQ), 'actual KL must improve as clusters separate');
+includes(/const exaggeration = state\.tsne\.epoch < 85/, 't-SNE must apply early exaggeration so same-group attraction is visible first');
 const gradients = calculateTSNEGradient(mixedLayout, highP, mixedQ);
 assert.equal(gradients.length, mixedLayout.length);
 gradients.forEach((gradient) => assert.ok(Number.isFinite(gradient.x) && Number.isFinite(gradient.y), 'gradient must stay finite'));
