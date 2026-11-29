@@ -276,9 +276,9 @@ async function connectCdp(url) {
         crossQ: Number(document.querySelector('#tsne-svg-cross-q-value').textContent),
         crossGap: Number(document.querySelector('#tsne-svg-cross-gap-value').textContent),
         kl: Number(document.querySelector('#tsne-svg-kl-value').textContent),
-        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').textContent,
-        attractFormula: document.querySelector('#tsne-svg-attract-formula').textContent,
-        repelFormula: document.querySelector('#tsne-svg-repel-formula').textContent,
+        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').dataset.plainText || document.querySelector('#tsne-svg-kl-formula-live').textContent,
+        attractFormula: document.querySelector('#tsne-svg-attract-formula').dataset.plainText || document.querySelector('#tsne-svg-attract-formula').textContent,
+        repelFormula: document.querySelector('#tsne-svg-repel-formula').dataset.plainText || document.querySelector('#tsne-svg-repel-formula').textContent,
         forceCount: document.querySelectorAll('#tsne-force-arrows .tsne-svg-force').length
       };
     })()`);
@@ -295,9 +295,9 @@ async function connectCdp(url) {
       document.querySelector('#opt-physics-terms').click();
       return {
         badge: document.querySelector('#settings-mode-badge').textContent,
-        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').textContent,
-        attractFormula: document.querySelector('#tsne-svg-attract-formula').textContent,
-        repelFormula: document.querySelector('#tsne-svg-repel-formula').textContent
+        formulaLive: document.querySelector('#tsne-svg-kl-formula-live').dataset.plainText || document.querySelector('#tsne-svg-kl-formula-live').textContent,
+        attractFormula: document.querySelector('#tsne-svg-attract-formula').dataset.plainText || document.querySelector('#tsne-svg-attract-formula').textContent,
+        repelFormula: document.querySelector('#tsne-svg-repel-formula').dataset.plainText || document.querySelector('#tsne-svg-repel-formula').textContent
       };
     })()`);
     assert.equal(extendedSvgPair.badge, '확장 옵션 2개 켜짐');
