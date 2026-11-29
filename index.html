@@ -1007,8 +1007,8 @@
     const calcUIKL = (P, Q) => calculateKLDivergence(P, Q, !state.settings.naturalLog);
     const termAttract = () => state.settings.physicsTerms ? '인력' : '가까워짐';
     const termRepel = () => state.settings.physicsTerms ? '척력' : '멀어짐';
-    const termAttractAction = () => state.settings.physicsTerms ? '서로 당기는 인력' : '서로 가까워지도록 작용';
-    const termRepelAction = () => state.settings.physicsTerms ? '서로 밀어내는 척력' : '서로 멀어지도록 작용';
+    const termAttractAction = () => state.settings.physicsTerms ? '서로 당기는 인력이 작용' : '서로 가까워지도록 작용';
+    const termRepelAction = () => state.settings.physicsTerms ? '서로 밀어내는 척력이 작용' : '서로 멀어지도록 작용';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const PCA_PROJECTION_POINTS = [-1.8, 0, 1.8].flatMap((center, group) => {
@@ -1931,8 +1931,8 @@
       $('#force-verdict').textContent = values.force === 'balanced'
         ? 'P와 Q가 같음 → 이 거리 하나만 보면 움직일 이유가 없습니다.'
         : values.force === 'attract'
-          ? `P가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 멀리 표현된 것이므로 ${termAttractAction()} 쪽으로 고칩니다.`
-          : `Q가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 가까이 표현된 것이므로 ${termRepelAction()} 쪽으로 고칩니다.`;
+          ? `P가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 멀리 표현된 것이므로 ${state.settings.physicsTerms ? '서로 당기는 인력' : '서로 가까워지는'} 쪽으로 고칩니다.`
+          : `Q가 더 큼 → 정규화 뒤에도 이 관계라면 원본보다 가까이 표현된 것이므로 ${state.settings.physicsTerms ? '서로 밀어내는 척력' : '서로 멀어지는'} 쪽으로 고칩니다.`;
       const ratio = values.p > 1e-12 ? values.q / values.p : Infinity;
       $('#tail-comparison').textContent = Number.isFinite(ratio) && ratio < 10000
         ? `같은 거리에서 t분포 점수가 정규 분포 점수보다 약 ${ratio.toFixed(1)}배 큽니다.`
@@ -2161,8 +2161,8 @@
       $('#lesson3-table-h1').innerHTML = rawPQCompare ? '$e^{-d^2}$' : '$w(D)=e^{-D^2}$';
       $('#lesson3-table-h2').innerHTML = rawPQCompare ? '$\\dfrac{1}{1+d^2}$' : '$w(d)=\\dfrac{1}{1+d^2}$';
       $('#lesson3-step3').innerHTML = rawPQCompare
-        ? `<strong>③ $P-Q$:</strong> 양수면 ${termAttractAction()}, 음수면 ${termRepelAction()} 방향으로 위치를 수정합니다.`
-        : `<strong>③ $P$와 $Q$ 비교:</strong> 정규화한 뒤 $p > q$면 ${termAttractAction()}, $p < q$면 ${termRepelAction()}합니다.`;
+        ? `<strong>③ $P-Q$:</strong> ${physicsTerms ? '양수면 서로 당기는 인력, 음수면 서로 밀어내는 척력' : '양수면 가까워지는, 음수면 멀어지는'} 방향으로 위치를 수정합니다.`
+        : `<strong>③ $P$와 $Q$ 비교:</strong> 정규화한 뒤 $p > q$면 ${termAttractAction()}하고, $p < q$면 ${termRepelAction()}합니다.`;
       $('#lesson3-textbook-score-note').classList.toggle('hidden', rawPQCompare);
       $('#lesson3-pq-compare-box').classList.toggle('hidden', !rawPQCompare);
       syncDistanceChartLabels();
