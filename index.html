@@ -619,7 +619,7 @@
               <rect x="472" y="48" width="410" height="410" rx="20" fill="#fffaf6" stroke="#ecd9ca"/>
               <text x="496" y="82" font-size="18" font-weight="900" fill="#12355b">② 2차원 지도: 현재 답안 Q</text>
               <text id="tsne-low-subtitle" x="496" y="106" font-size="12" font-weight="700" fill="#627d98">처음 위치는 무작위이므로 색과 좌표가 뒤섞일 수 있음</text>
-              <g id="tsne-low-edges"></g><g id="tsne-force-arrows"></g><g id="tsne-low-points"></g>
+              <g id="tsne-low-edges"></g><g id="tsne-low-points"></g><g id="tsne-force-arrows"></g>
               <text id="tsne-low-footer" x="677" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#526d82">Q는 점이 움직일 때마다 다시 계산</text>
             </g>
           </svg>
@@ -1243,9 +1243,9 @@
         createSVGForceArrow(a1OutStart, a1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
         createSVGForceArrow(b1OutStart, b1OutEnd, '#dc2626', 'tsne-arrow-red', '척력'),
       ];
-      // Add single clear attraction pill near A1-A2 midpoint
-      const midX = (pA1.x + pA2.x) / 2 - uy * 18;
-      const midY = (pA1.y + pA2.y) / 2 + ux * 18;
+      // Add single clear attraction pill on the open upper-right side of A1-A2 midpoint
+      const midX = (pA1.x + pA2.x) / 2 + uy * 22;
+      const midY = (pA1.y + pA2.y) / 2 - ux * 22;
       const pillGroup = document.createElementNS(SVG_NS, 'g');
       pillGroup.classList.add('tsne-svg-force');
       const pillRect = document.createElementNS(SVG_NS, 'rect');
