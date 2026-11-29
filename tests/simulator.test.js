@@ -56,6 +56,8 @@ includes(/id="handcalc-factorization"/, 'lesson 2 integer factorization walkthro
 includes(/id="cov-matrix"/, 'covariance matrix is required');
 includes(/id="explained-bar"/, 'explained variance progress bar is required');
 includes(/id="discriminant-value"/, 'numeric discriminant output is required');
+includes(/\.canvas-shell\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/s, 'shared canvas shell must enforce a 1:1 square aspect ratio');
+includes(/function getSquarePlotMetrics/, 'canvas coordinate mapping must preserve 1:1 square scaling');
 includes(/function drawDataArrow/, 'PCA arrows must be mapped through data coordinates');
 includes(/id="pca-projection-lab"/, 'PCA intuition lab is required');
 includes(/id="pca-projection-svg"[^>]*class="edu-svg"[^>]*viewBox=/, 'responsive PCA SVG is required');

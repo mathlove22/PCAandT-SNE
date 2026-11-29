@@ -116,6 +116,11 @@ async function connectCdp(url) {
     await waitFor(() => cdp.evaluate("document.readyState === 'complete'"), 'App did not finish loading');
 
     await cdp.evaluate("document.querySelector('[data-preset=\"handcalc\"]').click()");
+    const desktopSharedSquare = await cdp.evaluate(`(() => {
+      const rect = document.querySelector('#shared-canvas').getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    })()`);
+    assert.ok(Math.abs(desktopSharedSquare.width - desktopSharedSquare.height) <= 1, `desktop shared canvas must be 1:1 square (${desktopSharedSquare.width}x${desktopSharedSquare.height})`);
     const handcalc = await cdp.evaluate(`(() => ({
       count: document.querySelector('#point-count').textContent,
       matrix: ['#matrix-xx','#matrix-xy','#matrix-yx','#matrix-yy'].map((selector) => document.querySelector(selector).textContent),
@@ -192,21 +197,33 @@ async function connectCdp(url) {
     assert.ok(responsive.chart <= responsive.wrapper, 'Chart canvas must stay inside its wrapper');
 
     await cdp.evaluate("document.querySelector('#tab-2').click()");
-    const mobilePCA = await cdp.evaluate(`(() => ({
-      svg: document.querySelector('#pca-projection-svg').getBoundingClientRect().width,
-      wrapper: document.querySelector('#pca-projection-svg').parentElement.getBoundingClientRect().width,
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-    }))()`);
+    const mobilePCA = await cdp.evaluate(`(() => {
+      const sharedRect = document.querySelector('#shared-canvas').getBoundingClientRect();
+      return {
+        sharedWidth: sharedRect.width,
+        sharedHeight: sharedRect.height,
+        svg: document.querySelector('#pca-projection-svg').getBoundingClientRect().width,
+        wrapper: document.querySelector('#pca-projection-svg').parentElement.getBoundingClientRect().width,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    })()`);
+    assert.ok(Math.abs(mobilePCA.sharedWidth - mobilePCA.sharedHeight) <= 1, `mobile shared canvas must be 1:1 square (${mobilePCA.sharedWidth}x${mobilePCA.sharedHeight})`);
     assert.ok(mobilePCA.svg > 280 && mobilePCA.svg <= mobilePCA.wrapper + 1, 'PCA SVG must fill its mobile wrapper without overflowing');
     assert.equal(mobilePCA.overflow, 0, 'PCA mobile layout must not create page overflow');
     await cdp.evaluate("document.querySelector('#tab-4').click()");
-    const mobileTSNESVG = await cdp.evaluate(`(() => ({
-      viewBox: document.querySelector('#tsne-neighbor-svg').getAttribute('viewBox'),
-      lowTransform: document.querySelector('#tsne-low-panel').getAttribute('transform'),
-      width: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().width,
-      height: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().height,
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-    }))()`);
+    const mobileTSNESVG = await cdp.evaluate(`(() => {
+      const tsneRect = document.querySelector('#tsne-canvas').getBoundingClientRect();
+      return {
+        tsneWidth: tsneRect.width,
+        tsneHeight: tsneRect.height,
+        viewBox: document.querySelector('#tsne-neighbor-svg').getAttribute('viewBox'),
+        lowTransform: document.querySelector('#tsne-low-panel').getAttribute('transform'),
+        width: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().width,
+        height: document.querySelector('#tsne-neighbor-svg').getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    })()`);
+    assert.ok(Math.abs(mobileTSNESVG.tsneWidth - mobileTSNESVG.tsneHeight) <= 1, `mobile t-SNE canvas must be 1:1 square (${mobileTSNESVG.tsneWidth}x${mobileTSNESVG.tsneHeight})`);
     assert.equal(mobileTSNESVG.viewBox, '0 0 446 930', 't-SNE SVG must switch to a stacked mobile viewBox');
     assert.match(mobileTSNESVG.lowTransform, /translate\(-454 430\)/, 'low-dimensional map must stack below the high-dimensional map');
     assert.ok(mobileTSNESVG.height > mobileTSNESVG.width * 1.8, 'stacked SVG must reserve readable vertical space');
@@ -215,8 +232,16 @@ async function connectCdp(url) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     const initialTSNE = await cdp.evaluate(`(() => {
       document.querySelector('#tab-4').click();
-      return { kl: Number(document.querySelector('#kl-value').textContent), same: document.querySelector('#same-pair-values').textContent, cross: document.querySelector('#cross-pair-values').textContent };
+      const tsneRect = document.querySelector('#tsne-canvas').getBoundingClientRect();
+      return {
+        tsneWidth: tsneRect.width,
+        tsneHeight: tsneRect.height,
+        kl: Number(document.querySelector('#kl-value').textContent),
+        same: document.querySelector('#same-pair-values').textContent,
+        cross: document.querySelector('#cross-pair-values').textContent
+      };
     })()`);
+    assert.ok(Math.abs(initialTSNE.tsneWidth - initialTSNE.tsneHeight) <= 1, `desktop t-SNE canvas must be 1:1 square (${initialTSNE.tsneWidth}x${initialTSNE.tsneHeight})`);
     assert.ok(initialTSNE.kl > 0, 'initial actual KL must be positive');
     assert.match(initialTSNE.same, /p−q/, 'same-color pair inspector must be populated');
     assert.match(initialTSNE.cross, /p−q/, 'cross-color pair inspector must be populated');
@@ -278,12 +303,18 @@ async function connectCdp(url) {
     assert.equal(keyboard.count, beforeKeyboard + 1, 'Enter must add a point');
     assert.match(keyboard.live, /X 0\.15/, 'ArrowRight must move the keyboard-selected point');
     await cdp.evaluate("document.querySelector('#tab-2').click()");
-    const shared = await cdp.evaluate(`(() => ({
-      count: Number(document.querySelector('#point-count').textContent.match(/\\d+/)[0]),
-      parent: document.querySelector('#shared-canvas-card').parentElement.id,
-      copies: document.querySelectorAll('#shared-canvas-card').length
-    }))()`);
-    assert.deepEqual(shared, { count: keyboard.count, parent: 'shared-slot-2', copies: 1 });
+    const shared = await cdp.evaluate(`(() => {
+      const rect = document.querySelector('#shared-canvas').getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        count: Number(document.querySelector('#point-count').textContent.match(/\\d+/)[0]),
+        parent: document.querySelector('#shared-canvas-card').parentElement.id,
+        copies: document.querySelectorAll('#shared-canvas-card').length
+      };
+    })()`);
+    assert.ok(Math.abs(shared.width - shared.height) <= 1, `desktop Tab 2 shared canvas must be 1:1 square (${shared.width}x${shared.height})`);
+    assert.deepEqual({ count: shared.count, parent: shared.parent, copies: shared.copies }, { count: keyboard.count, parent: 'shared-slot-2', copies: 1 });
     assert.deepEqual(cdp.exceptions, [], 'No browser runtime exceptions are allowed');
     console.log('PASS: responsive resize, t-SNE lifecycle, keyboard input, and shared DOM verified');
   } finally {
